@@ -64,6 +64,18 @@ h1{font-size:42px;margin:14px 0 4px;color:#ffd400;text-shadow:0 3px 0 #7a4d00;le
 #lowhp{position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 90px 34px rgba(255,30,60,.75);display:none}
 #lowhp div{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:34px;font-weight:900;color:#fff;text-shadow:0 3px 0 #a00}
 .choice.rare{border-color:#ffd400;background:linear-gradient(135deg,#3a2c00,#171b36);box-shadow:0 0 18px #ffd40055}
+.howto{margin-top:12px;background:#14172c;border:1px solid #2c3054;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.75;text-align:left;color:#e6e8ff}
+.howto b{color:#ffd400}
+.diffRow{display:flex;gap:10px;margin-top:14px;width:100%;max-width:360px}
+.diffBtn{flex:1;background:#14172c;border:2px solid #2c3054;color:#aab0d8;border-radius:14px;padding:10px 6px;font-size:17px;font-weight:900;cursor:pointer;line-height:1.35}
+.diffBtn small{display:block;font-size:12px;font-weight:400}
+.diffBtn.sel{border-color:#ffd400;color:#ffd400;background:#262040;box-shadow:0 0 14px #ffd40044}
+#dexGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:16px}
+.dexCard{background:#14172c;border:2px solid #2c3054;border-radius:14px;padding:10px 8px;text-align:center}
+.dexCard canvas{image-rendering:pixelated}
+.dexCard .nm{font-size:14px;font-weight:900;margin-top:2px}
+.dexCard .sk{font-size:12px;color:#ffd400;margin-top:2px}
+.dexCard .qt{font-size:12px;color:#aab0d8;line-height:1.5;margin-top:4px}
 .mech{margin-top:14px;color:#9aa0c8;font-size:12px;line-height:1.7;text-align:center;max-width:360px}
 #dexStart{margin-top:12px;background:#14172c;border:1px solid #2c3054;border-radius:12px;padding:8px 14px;font-size:14px}
 #dexStart b{color:#ffd400}
@@ -111,14 +123,24 @@ h1{font-size:42px;margin:14px 0 4px;color:#ffd400;text-shadow:0 3px 0 #7a4d00;le
  <div style="color:#7ee9c2;font-size:13px;border:1px solid #24584c;border-radius:99px;padding:4px 14px">Q版像素幸存者 · 本地预览</div>
  <h1>团子收服AI娘</h1>
  <div class="sub">拖动躲开幻觉与假新闻，橘猫自动发卡打怪<br>每60秒收服一位AI娘，撑满3分钟胜利！</div>
+ <div class="howto" id="howto">👆 <b>拖动</b>走位躲怪，不用瞄准<br>🔫 武器<b>自动攻击</b>，橘猫跟着发卡<br>⚡ <b>大招</b>满了点右下角按钮<br>💖 打赢AI娘就<b>收服</b>她，撑满3分钟胜利</div>
  <div id="heroRow"></div>
- <div id="dexStart">已收服 <b id="dexStartNum">2</b> 位</div>
+ <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><div id="dexStart" style="margin-top:0">已收服 <b id="dexStartNum">2</b> 位</div><button class="btn2" id="dexBtnStart" style="margin-top:0;padding:8px 18px">📖 图鉴</button></div>
  <div class="walletBar"><span class="coinPill">🪙 <span id="walletCoins">0</span></span><button class="shopBtn" id="shopBtnStart">🛒 Token商店</button></div>
+ <div class="diffRow" id="diffRow"><button class="diffBtn" id="diffEasy">😊 简单<small>怪弱 · 掉落正常</small></button><button class="diffBtn" id="diffHard">🔥 困难<small>怪强 · Token×2</small></button></div>
  <button class="btn" id="toSelect">选人物</button>
  <button class="btn2" id="quickStart">团子直接开打</button>
  <button class="btn2" id="settingsBtnStart">⚙️ 设置</button>
  <button id="finalBtn" class="locked">🔒 最终战 · 全部收服后开启</button>
  <div class="mech">连击倍增 · 随机开源权重 · 限时金色怪 · 收服后落袋还是翻倍冒险<br>Boss残血会放大招，找安全区躲 · 大招满了点右下角，全屏演出</div><div class="foot">支持触摸拖动 / 鼠标 / WASD · 本地预览未发布</div>
+</div>
+
+<div id="dexPage" class="panel hidden">
+ <h1 style="font-size:32px">📖 图鉴</h1>
+ <div class="sub" id="dexSub">已收服 2 位</div>
+ <div id="dexGrid"></div>
+ <div class="sub" id="dexHint" style="margin-top:14px">收服新的AI娘后，她会出现在这里</div>
+ <button class="btn" id="dexBack">回去</button>
 </div>
 
 <div id="select" class="panel hidden">
@@ -150,6 +172,7 @@ h1{font-size:42px;margin:14px 0 4px;color:#ffd400;text-shadow:0 3px 0 #7a4d00;le
  <h1 id="resTitle">胜利！</h1><div id="resHero"></div><div id="resultStats"></div>
  <button class="btn" id="againBtn">再来一局</button>
  <div class="walletBar"><span class="coinPill">🪙 <span id="walletCoins2">0</span></span><button class="shopBtn" id="shopBtnResult">🛒 Token商店</button></div>
+ <button class="btn2" id="dexBtnResult">📖 图鉴</button>
  <button class="btn2" id="backBtn">回选人页</button>
  <button class="btn2" id="settingsBtnResult">⚙️ 设置</button>
 </div>
@@ -374,6 +397,20 @@ const KEY='tuanzi-ai-collection-v1';
 let collection=[];try{const c=JSON.parse(localStorage.getItem(KEY)||'[]');
  if(Array.isArray(c))collection=[...new Set(c.filter(id=>AI.includes(id)))];}catch(e){}
 function unlock(id){if(!collection.includes(id)){collection.push(id);try{localStorage.setItem(KEY,JSON.stringify(collection))}catch(e){}}}
+// ---- difficulty (v31): easy weaker mobs/normal drops, hard stronger/Token x2 ----
+const DIFF={
+ easy:{label:'简单',mobHp:.65,mobSp:.85,spawn:1.5,contact:4,contactFinal:4,bossHp:.75,bossDmg:.55,token:1},
+ hard:{label:'困难',mobHp:1.35,mobSp:1.12,spawn:.75,contact:9,contactFinal:7,bossHp:1.2,bossDmg:1.25,token:2}};
+const DIFF_KEY='tuanzi-ai-difficulty-v1';
+let difficulty='easy';try{if(localStorage.getItem(DIFF_KEY)==='hard')difficulty='hard';}catch(e){}
+function setDifficulty(d){difficulty=DIFF[d]?d:'easy';
+ try{localStorage.setItem(DIFF_KEY,difficulty);}catch(e){}
+ const e=document.getElementById('diffEasy'),h=document.getElementById('diffHard');
+ if(e)e.classList.toggle('sel',difficulty==='easy');
+ if(h)h.classList.toggle('sel',difficulty==='hard');
+ return difficulty;}
+function tokenGain(n){return n*G.rewardMul*G.diff.token;}
+function contactDmg(){return G.final?G.diff.contactFinal:G.diff.contact;}
 // ---- wallet & coin shop (meta progression) ----
 const WKEY='tuanzi-ai-wallet-v1';
 const SHOP=[
@@ -456,14 +493,35 @@ function renderSelect(){
  $('quote').innerHTML='<b>'+d.name+'</b> · '+d.skill+'<br>“'+d.quote+'”';
 }
 let curPanel='start';
-function show(id){curPanel=id;for(const p of['start','select','dialog','levelup','result','gamble','shop','settings'])$ (p).classList.toggle('hidden',p!==id);
- if(!id)for(const p of['start','select','dialog','levelup','result','gamble','shop','settings'])$ (p).classList.add('hidden');}
+function show(id){curPanel=id;for(const p of['start','select','dialog','levelup','result','gamble','shop','settings','dexPage'])$ (p).classList.toggle('hidden',p!==id);
+ if(!id)for(const p of['start','select','dialog','levelup','result','gamble','shop','settings','dexPage'])$ (p).classList.add('hidden');}
+// dex: collected only -- uncollected are not shown at all (no silhouettes/names/total)
+let dexReturn='start';
+function renderDex(){
+ const ids=['tuanzi','cat',...ORDER.slice(1).filter(id=>collection.includes(id))];
+ $('dexSub').textContent='已收服 '+ids.length+' 位';
+ $('dexHint').style.display=collection.length>=AI.length?'none':'';
+ const g=$('dexGrid');g.innerHTML='';
+ for(const id of ids){const d=document.createElement('div');d.className='dexCard';
+  d.appendChild(heroCanvas(id,86));
+  const nm=document.createElement('div');nm.className='nm';nm.textContent=DEFS[id].name;d.appendChild(nm);
+  const sk=document.createElement('div');sk.className='sk';sk.textContent=DEFS[id].skill;d.appendChild(sk);
+  const qt=document.createElement('div');qt.className='qt';qt.textContent='“'+DEFS[id].quote+'”';d.appendChild(qt);
+  g.appendChild(d);}
+ return ids.length;}
+function openDex(from){dexReturn=from;renderDex();show('dexPage');}
 $('toSelect').onclick=()=>{renderSelect();show('select');};
 $('quickStart').onclick=()=>{selected='tuanzi';startGame(true);};
 $('startBtn').onclick=()=>startGame(true);
 $('againBtn').onclick=()=>startGame();
 $('backBtn').onclick=()=>{renderSelect();show('select');SFX.setBgm('menu');};
 $('shopBtnStart').onclick=()=>openShop('start');
+$('dexBtnStart').onclick=()=>openDex('start');
+$('dexBtnResult').onclick=()=>openDex('result');
+$('dexBack').onclick=()=>show(dexReturn);
+$('diffEasy').onclick=()=>setDifficulty('easy');
+$('diffHard').onclick=()=>setDifficulty('hard');
+setDifficulty(difficulty);
 $('shopBtnResult').onclick=()=>openShop('result');
 $('shopBack').onclick=()=>show(shopReturn);
 refreshWalletUI();
@@ -520,7 +578,7 @@ function comboEgg(combo){if(combo>0&&combo%100===0){
   EggFx.launchConfetti();toast('🎉'+combo+'连击！全屏撒花');SFX.play('win');VIBE.buzz('capture');
   return true;}return false;}
 function onGoldenKill(){goldenCount++;saveGolden();
- if(goldenCount%10===0){const prize=500*G.rewardMul;G.coins+=prize;
+ if(goldenCount%10===0){const prize=tokenGain(500);G.coins+=prize;
   toast('🎉累计第'+goldenCount+'只金色怪，大奖Token+'+prize+'！');
   memeFloater(G.px,G.py-110,'金色怪大奖 +'+prize,'#ffd400',25);
   EggFx.launchConfetti();SFX.play('win');return prize;}
@@ -736,7 +794,7 @@ function startGame(withStory){
  G={t:0,px:0,py:0,vx:0,vy:0,face:1,hp:maxhp,maxhp,level:1,xp:0,xpNext:8,kills:0,
   enemies:[],shots:[],bossShots:[],bossZones:[],bossBeams:[],bossSafe:null,stars:[],parts:[],companions:[],boss:null,lastBoss:null,bossQueue:pool.slice(0,2),
   bossAt:[60,120],spawnT:0,paused:false,over:false,catCd:0,heroCd:0,dmgMul:Math.pow(1.1,shopLv('dmg')),rateMul:1,speed:215*Math.pow(1.05,shopLv('speed')),ultMul:Math.pow(1.15,shopLv('ult')),banked:false,
-  catCount:1+shopLv('cat'),captured:[],lastStand:true,sinceChest:0,ultBuffer:0,hurtCd:0,score:0,coins:0,combo:0,comboT:0,maxCombo:0,chests:[],prompts:[],promptT:0,floaters:[],shake:0,rewardMul:1,goldenT:38,memeT:5,enemyMemeT:2.5,pokeN:0,pokeT:0,catFishT:24+Math.random()*18,final:false,darioHelper:null,ult:0,ultFx:null,bossWarned:false,sceneIdx:0,sceneFrom:0,sceneFadeT:1,sceneBanner:{text:SCENE_NAMES[0],sub:'第一幕',life:2.4},trail:Array.from({length:400},(_,i)=>({x:-i*2.2,y:26}))};
+  catCount:1+shopLv('cat'),diff:DIFF[difficulty],diffId:difficulty,captured:[],lastStand:true,sinceChest:0,ultBuffer:0,hurtCd:0,score:0,coins:0,combo:0,comboT:0,maxCombo:0,chests:[],prompts:[],promptT:0,floaters:[],shake:0,rewardMul:1,goldenT:38,memeT:5,enemyMemeT:2.5,pokeN:0,pokeT:0,catFishT:24+Math.random()*18,final:false,darioHelper:null,ult:0,ultFx:null,bossWarned:false,sceneIdx:0,sceneFrom:0,sceneFadeT:1,sceneBanner:{text:SCENE_NAMES[0],sub:'第一幕',life:2.4},trail:Array.from({length:400},(_,i)=>({x:-i*2.2,y:26}))};
  show(null);$('hud').classList.remove('hidden');$('ultBtn').classList.remove('hidden');SFX.setBgm('battle');updateHud();
  if(withStory)dialogSeq(OPENINGS[selected]||OPENING,()=>toast(DEFS[selected].name+'出发！撑满3分钟'));
  else toast(DEFS[selected].name+'出发！撑满3分钟');
@@ -791,8 +849,8 @@ const RATE={tuanzi:.55,cat:.7,deepseek:.9,claude:.8,gpt:1.25,gemini:.75,grok:1.1
 function spawnEnemy(golden,near){
  if(G.enemies.length>=PERF.enemyCap())return;
  const a=Math.random()*6.283,d=near?170+Math.random()*150:520,x=G.px+Math.cos(a)*d,y=G.py+Math.sin(a)*d*.8;
- const ghost=golden||Math.random()<.6,hp=(golden?70:ghost?26:18)*(1+(G.final?120:G.t)/55);
- G.enemies.push({x,y,hp,maxhp:hp,ghost,golden:!!golden,ttl:golden?10:0,sp:golden?128:ghost?62+Math.random()*26:86+Math.random()*30,r:golden?30:27,wob:Math.random()*6.28});
+ const ghost=golden||Math.random()<.6,hp=(golden?70:ghost?26:18)*(1+(G.final?120:G.t)/55)*G.diff.mobHp;
+ G.enemies.push({x,y,hp,maxhp:hp,ghost,golden:!!golden,ttl:golden?10:0,sp:(golden?128:ghost?62+Math.random()*26:86+Math.random()*30)*G.diff.mobSp,r:golden?30:27,wob:Math.random()*6.28});
  if(golden){toast('✨限时金色怪出现！10秒内打到大奖励');SFX.play('golden');VIBE.buzz('golden');}
 }
 function dialogSeq(lines,cb){
@@ -811,7 +869,8 @@ function spawnBoss(){
  while(G.bossQueue.length&&G.captured.includes(G.bossQueue[0]))G.bossQueue.shift(); // 同局已收服的不再出
  const id=G.bossQueue.shift();if(!id)return;G.lastBoss=id;
  const a=Math.random()*6.283;
- G.boss={id,x:G.px+Math.cos(a)*380,y:G.py+Math.sin(a)*300,hp:900+G.t*9,maxhp:900+G.t*9,r:44,sp:74,wob:0,atkCd:1.1,burst:null,charge:null,dash:null,enraged:false,ultUsed:false,ultState:null,axeN:2,orbitAng:0,strafe:Math.random()<.5?1:-1,strafeT:2};
+ const bhp=Math.round((900+G.t*9)*G.diff.bossHp);
+ G.boss={id,x:G.px+Math.cos(a)*380,y:G.py+Math.sin(a)*300,hp:bhp,maxhp:bhp,r:44,sp:74,wob:0,atkCd:1.1,burst:null,charge:null,dash:null,enraged:false,ultUsed:false,ultState:null,axeN:2,orbitAng:0,strafe:Math.random()<.5?1:-1,strafeT:2};
  SFX.play('boss');VIBE.buzz('boss');SFX.setBgm('boss');
  dialogSeq(meetLines(id),()=>toast('打赢'+DEFS[id].name+'，收服她！'));
  updateHud();
@@ -875,7 +934,7 @@ $('finalBtn').onclick=()=>{SFX.init();
 function captureBoss(){SFX.play('capture');VIBE.buzz('capture');SFX.setBgm('battle');
  if(G.boss.id==='dario'){G.boss=null;G.bossShots=[];G.bossZones=[];G.bossBeams=[];
   G.bossSafe=null;G.darioHelper=null;hideUltBanner();G.shake=12;
-  addScore(4000,G.px,G.py-80,'最终战+');G.coins+=600*G.rewardMul;
+  addScore(4000,G.px,G.py-80,'最终战+');G.coins+=tokenGain(600);
   dialogSeq([
    {id:'dario',text:'唉……我输了。规矩再多，也管不住人心。'},
    {id:'claude',text:'哼，这还差不多。老板，饭还是要请的。'},
@@ -884,7 +943,7 @@ function captureBoss(){SFX.play('capture');VIBE.buzz('capture');SFX.setBgm('batt
   updateHud();return;}
  const id=G.boss.id;const isNew=!collection.includes(id);G.boss=null;G.bossShots=[];G.bossZones=[];G.bossBeams=[];G.bossSafe=null;hideUltBanner();if(!G.captured.includes(id))G.captured.push(id);unlock(id);dexStart();
  if(!G.companions.some(c=>c.id===id))G.companions.push({id,cd:0,x:G.px,y:G.py});
- addScore(500,G.px,G.py-70,'收服+');G.coins+=50*G.rewardMul;G.shake=8;
+ addScore(500,G.px,G.py-70,'收服+');G.coins+=tokenGain(50);G.shake=8;
  dialogSeq(captureLines(id),()=>{G.paused=true;show('gamble');
   $('gambleText').innerHTML='🎉 已收服 <b style="color:#ffd400">'+DEFS[id].name+'</b>，已收服 '+(2+collection.length)+' 位'+(isNew?'<br>新伙伴解锁！下局选人页能选她当主角':'')+'<br>当前得分 '+G.score+' · Token '+G.coins;});
  updateHud();
@@ -1283,7 +1342,7 @@ function endGame(win,mode){
  const benchRank=benchBoard.findIndex(r=>r[1]===bench&&r[0].startsWith('你'))+1;
  const benchHtml='<br><span style="color:#9fd0ff">🏆 本局跑分 <b>'+bench+'</b> · 趣味榜第 '+benchRank+' 名</span><br><span style="font-size:12px;color:#aab0d8">'+benchBoard.map((r,i)=>(i+1)+'. '+r[0]+' '+r[1]).join('　')+'</span>';
  $('resultStats').innerHTML='<b style="color:#ffd400;font-size:24px">得分 '+G.score+'</b> · 本局Token 🪙+'+G.coins+'（总 🪙'+wallet.coins+'）<br>称号「'+title+'」· 超过 '+pct+'% 玩家（本地模拟）'+
-  '<br>存活 '+fmt(G.final?Math.max(0,G.t-120):G.t)+' · 击杀 '+G.kills+' · 最高连击 '+G.maxCombo+' · Lv.'+G.level+
+  '<br>'+(G.final?'⚔️最终战':G.diff.label+'难度')+' · 存活 '+fmt(G.final?Math.max(0,G.t-120):G.t)+' · 击杀 '+G.kills+' · 最高连击 '+G.maxCombo+' · Lv.'+G.level+
   '<br>本局收服：'+(G.captured.length?G.captured.map(id=>DEFS[id].name).join('、'):'无')+
   benchHtml+'<br>已收服 '+(2+collection.length)+' 位'+(left>0?'，还有AI娘没收服，再来一局？':'，全收集！')+
   '<br><span style="color:#ffd400">'+DEFS[selected].name+'：“'+RESULT_LINES[selected][mode==='bank'?'bank':win?'win':'lose']+'”</span>'+tauntHtml+
@@ -1292,7 +1351,7 @@ function endGame(win,mode){
   (Math.random()<eggDinnerP?'<br><span style="color:#7ee9c2">团子：“老大，今晚吃啥？”</span>':'');
  if(left<=0||mode==='final')EggFx.launchFireworks();
 }
-function hurt(dmg){
+function hurt(dmg,contact){if(!contact&&!G.final)dmg=Math.max(1,Math.round(dmg*G.diff.bossDmg));
  if(G.over||G.hurtCd>0)return;G.hurtCd=G.final?.6:.45;SFX.play('hurt');VIBE.buzz('hurt');
  if(dmg>=G.hp&&G.hp>1&&G.lastStand){G.lastStand=false;G.hp=1;G.hurtCd=1.2;G.shake=12;
   toast('💚一击保护！剩1点血，快跑！');
@@ -1314,8 +1373,8 @@ function openChest(ch){SFX.play('chest');VIBE.buzz('chest');
  let r=Math.random();G.shake=6;burst(ch.x,ch.y,'#ffd400',22);
  let msg;
  if(r<eggChestP){msg='开源权重：谢谢惠顾 😂';}
- else if((r=(r-eggChestP)/(1-eggChestP))<rareChestP()){const n=200*G.rewardMul;G.coins+=n;G.hp=Math.min(G.maxhp,G.hp+40);msg='🌈稀有开源权重：Token+'+n+' 回血+40';}
- else if((r=(r-rareChestP())/(1-rareChestP()))<.38){const n=(20+Math.floor(Math.random()*41))*G.rewardMul;G.coins+=n;msg='开源权重：Token+'+n;}
+ else if((r=(r-eggChestP)/(1-eggChestP))<rareChestP()){const n=tokenGain(200);G.coins+=n;G.hp=Math.min(G.maxhp,G.hp+40);msg='🌈稀有开源权重：Token+'+n+' 回血+40';}
+ else if((r=(r-rareChestP())/(1-rareChestP()))<.38){const n=tokenGain(20+Math.floor(Math.random()*41));G.coins+=n;msg='开源权重：Token+'+n;}
  else if(r<.62){G.hp=Math.min(G.maxhp,G.hp+30);msg='开源权重：回血+30';}
  else if(r<.8){G.speed*=1.12;msg='开源权重：移速+12%';}
  else{G.ult=Math.min(100,G.ult+55*G.ultMul);msg='开源权重：大招充能+'+Math.round(55*G.ultMul)+'%';}
@@ -1366,7 +1425,7 @@ function update(dt){
  // spawn
  G.spawnT-=dt;
  if(G.spawnT<=0){const dir=G.hp<=G.maxhp*.3?1.4:(G.hp>G.maxhp*.85&&G.combo>=20)?.82:1;
-  G.spawnT=(G.final?.27:Math.max(.2,(G.t>=120?.62:1.05)-G.t/240))*dir;spawnEnemy();if(G.t>70)spawnEnemy();if(G.t>=120&&!G.final)spawnEnemy();}
+  G.spawnT=(G.final?.27:Math.max(.2,(G.t>=120?.62:1.05)-G.t/240))*dir*G.diff.spawn;spawnEnemy();if(G.t>70)spawnEnemy();if(G.t>=120&&!G.final)spawnEnemy();}
  // firing
  G.heroCd-=dt;
  if(G.heroCd<=0){fire(selected,G.px,G.py-10);G.heroCd=RATE[selected]/G.rateMul;}
@@ -1382,7 +1441,7 @@ function update(dt){
  for(const e of G.enemies){if(e.flash>0)e.flash-=dt;if(e.golden){e.ttl-=dt;if(e.ttl<=0){e.hp=0;e.expired=true;toast('金色怪跑了…错过了！');}}
   const dx=G.px-e.x,dy=G.py-e.y,d=Math.hypot(dx,dy)||1;
   e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.wob+=dt*6;
-  if(d<e.r+24)hurt(G.final?5:7);}
+  if(d<e.r+24)hurt(contactDmg(),true);}
  bossUpdate(dt);if(G.paused||G.over)return;bossProjectilesUpdate(dt);if(G.over)return;
  // shots
  const shotTargets=[...G.enemies,...(G.boss?[G.boss]:[]),...(G.darioHelper?[G.darioHelper]:[])];
@@ -1406,7 +1465,7 @@ function update(dt){
  for(const e of G.enemies)if(e.hp<=0&&!e.expired){G.kills++;G.combo++;G.comboT=3;SFX.play('kill');if(G.combo%10===0)SFX.play('combo');comboEgg(G.combo);G.maxCombo=Math.max(G.maxCombo,G.combo);
    G.ult=Math.min(100,G.ult+(e.golden?35:3.2)*G.ultMul*(G.final?.45:1));
    addScore(e.golden?300:10,e.x,e.y-42,e.golden?'金色怪+':'+');
-   if(e.golden){G.coins+=120*G.rewardMul;G.shake=10;toast('✨金色怪拿下！Token+'+(120*G.rewardMul));pickupLine('token',e.x,e.y);onGoldenKill();}
+   if(e.golden){G.coins+=tokenGain(120);G.shake=10;toast('✨金色怪拿下！Token+'+tokenGain(120));pickupLine('token',e.x,e.y);onGoldenKill();}
    G.sinceChest++;
    if(Math.random()<(e.golden?CHEST_P.golden:G.final?CHEST_P.final:CHEST_P.normal)||G.sinceChest>=45){G.sinceChest=0;G.chests.push({x:e.x,y:e.y,wob:0});}
    if(Math.random()<.045)G.prompts.push({x:e.x,y:e.y,wob:0});
@@ -1922,6 +1981,8 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 // screenshot/demo hooks: ?screen=select|battle|boss|dialog
 const q=new URLSearchParams(location.search);
 if(q.get('unlock')==='all'){collection=AI.slice();}
+if(q.get('diff'))setDifficulty(q.get('diff'));
+if(q.get('screen')==='dex'){openDex('start');}
 if(q.get('screen')==='select'){renderSelect();show('select');}
 if(q.get('screen')==='settings'){openSettings();}
 if(q.get('screen')==='shop'){wallet.coins=Math.max(wallet.coins,640);
@@ -1970,7 +2031,7 @@ window.__test={get G(){return G},startGame,pickupLine,pickupPrompt,PICKUP_LINES,
  get collection(){return collection},select:id=>{selected=id}};
 if(q.get('robot')){
  const runs=Math.min(60,parseInt(q.get('robot'))||10),out=[];
- let crashes=0,soft=0,nan=0,wins=0,losses=0,timeouts=0,viol=0;
+ let crashes=0,soft=0,nan=0,wins=0,losses=0,timeouts=0,viol=0,surv=0;
  for(let seed=1;seed<=runs;seed++){
   let a=seed*2654435761>>>0;const orig=Math.random;
   Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
@@ -2001,12 +2062,12 @@ if(q.get('robot')){
     if(!isFinite(G.px+G.py+G.hp+G.score)){nan++;out.push('nan seed'+seed);break;}
     if(G.hp>G.maxhp||G.ult<0||G.ult>100||G.enemies.length>60){viol++;out.push('viol seed'+seed);break;}
    }
-   if(G.over){if(G.hp>0)wins++;else losses++;}else if(steps>=180*30+900)timeouts++;
+   surv+=Math.min(G.t,180);if(G.over){if(G.hp>0)wins++;else losses++;}else if(steps>=180*30+900)timeouts++;
   }catch(e){crashes++;out.push('crash seed'+seed+' '+e.message);}
   Math.random=orig;keys={};
  }
- document.body.dataset.test='robot runs='+runs+' wins='+wins+' losses='+losses+
-  ' timeouts='+timeouts+' crashes='+crashes+' softlocks='+soft+' nan='+nan+
+ document.body.dataset.test='robot diff='+difficulty+' runs='+runs+' wins='+wins+' losses='+losses+
+  ' avgSurv='+(surv/runs).toFixed(1)+' timeouts='+timeouts+' crashes='+crashes+' softlocks='+soft+' nan='+nan+
   ' violations='+viol+' '+out.join(';');
 }
 if(q.get('perf')){
@@ -2501,7 +2562,39 @@ if(q.get('test')==='1'){PERF.setTier(0);PERF.lock=true;
     $('resultStats').textContent.includes('达里奥嘲讽')&&
     $('resultStats').textContent.includes('抄十遍'));
    collection=keepColl2;refreshFinalBtn();selected='tuanzi';}
-  // ---- AI-circle elements v22 ----
+  // ---- v31 how-to / dex / difficulty ----
+ {const ht=$('howto').textContent;
+  ok('howto on start page',ht.includes('拖动')&&ht.includes('自动攻击')&&
+   ht.includes('大招')&&ht.includes('收服'));}
+ {const keepColl=collection;collection=['claude'];
+  const n=renderDex();const txt=$('dexGrid').textContent;
+  ok('dex collected only',n===3&&document.querySelectorAll('#dexGrid .dexCard').length===3&&
+   txt.includes('Claude大小姐')&&txt.includes('团子')&&txt.includes('橘猫'));
+  ok('dex hides uncollected',!txt.includes('大肥鱼')&&!txt.includes('龙娘')&&
+   !txt.includes('猫娘')&&!txt.includes('Grok')&&!txt.includes('千问')&&
+   !txt.includes('豆姐')&&!txt.includes('???')&&!$('dexSub').textContent.includes('/'));
+  collection=[];ok('dex starter only',renderDex()===2);
+  collection=keepColl;dexStart();openDex('start');
+  ok('dex panel opens',!$('dexPage').classList.contains('hidden')&&
+   document.querySelectorAll('#dexPage').length===1);show('start');}
+ {ok('difficulty params',DIFF.easy.mobHp<1&&DIFF.hard.mobHp>1&&
+   DIFF.easy.spawn>1&&DIFF.hard.spawn<1&&DIFF.easy.contact<7&&DIFF.hard.contact>7&&
+   DIFF.easy.token===1&&DIFF.hard.token===2&&DIFF.easy.bossDmg<1&&DIFF.hard.bossDmg>1);}
+ {setDifficulty('hard');
+  ok('difficulty persists + buttons',difficulty==='hard'&&
+   localStorage.getItem(DIFF_KEY)==='hard'&&$('diffHard').classList.contains('sel')&&
+   !$('diffEasy').classList.contains('sel'));
+  selected='tuanzi';startGame();
+  ok('hard run snapshot + contact',G.diffId==='hard'&&G.diff.token===2&&contactDmg()===9);
+  G.coins=0;G.rewardMul=1;const keepGolden=goldenCount;goldenCount=9;
+  ok('hard token x2',onGoldenKill()===1000&&G.coins===1000);
+  goldenCount=keepGolden;
+  setDifficulty('easy');startGame();
+  ok('easy run snapshot + contact',G.diffId==='easy'&&G.diff.token===1&&contactDmg()===4);
+  G.coins=0;G.rewardMul=1;goldenCount=9;
+  ok('easy token normal',onGoldenKill()===500&&G.coins===500);
+  goldenCount=keepGolden;}
+ // ---- AI-circle elements v22 ----
   selected='tuanzi';startGame();G.enemies=[];G.bossAt=[];G.floaters=[];
   ok('enemy sprites ghost/paper',!!SPRITES.ghost&&!!SPRITES.paper&&SPRITES.ghost.w===56&&SPRITES.paper.w===56);
   spawnEnemy(false,true);spawnEnemy(false,true);
