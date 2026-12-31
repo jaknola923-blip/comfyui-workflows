@@ -252,8 +252,17 @@ const MEET={
  grok:[{id:'grok',text:'听说过我这把斧头吗？打架？我最喜欢了！你够格吗？'},{id:'tuanzi',text:'够不够格，打了才知道！'},{id:'grok',text:'哈哈！这话我爱听，来！'}],
  qwen:[{id:'qwen',text:'哟，大小姐亲自露面了。折扇一开，假新闻退散。你又是来干什么的？'},{id:'tuanzi',text:'大小姐，跟我一起打假新闻吧！'},{id:'qwen',text:'打假可以，先证明你不是假的。'}],
  doubao:[{id:'doubao',text:'包在我身上，马上办！……等等，你是来收服我的？'},{id:'tuanzi',text:'豆姐，家里活儿多，就等你了！'},{id:'doubao',text:'活儿多好啊！不过先打一架，看看你值不值得我加班。'}]};
-function meetLines(id){const m=MEET[id];
- return [m[0],selected==='tuanzi'?m[1]:{id:selected,text:HERO_REPLY[selected]},m[2]];}
+// Per-pair dialogue (v28): hero -> boss -> [boss,hero,boss,cap,cap],
+// written for each pair's relationship; tuanzi pairs use MEET/CAPTURE_LINES
+const PAIR_DLG={"deepseek":{"claude":["大肥鱼！你又把活推给别人，自己躲这儿吃饭？","大小姐别念了……打完请你吃一口？","谁要吃你的！先让我看看你偷懒偷出什么本事。","输了输了……大小姐，你下手也太认真了。","跟你走行，别天天拿规矩管我吃饭。"],"gpt":["大肥鱼，龙族的宝藏你也敢惦记？","我就看看……看看又不花钱，哈欠。","看也要收钱。先过我这关。","龙娘姐姐我认输，钱包真空了。","跟你走，宝藏分我一口吃的就行。"],"gemini":["喵呜！大肥鱼，陪我玩，我可是双倍的！","双倍的吵……我一只鱼应付不来。","那就双倍追着你跑，看你还睡不睡！","被双倍猫娘抓住了，我认输。","跟你走可以，别半夜双倍吵我睡觉。"],"grok":["搭档！上次说好一起干票大的，你跑哪去了？","我去吃饭了……那票太累，算了算了。","哈哈！先打一架，打赢我再原谅你！","痛快是痛快，搭档你下手真重。","跟你混行，干活别全推给我。"],"qwen":["大肥鱼，大小姐请你吃甜的，你倒躲起来了。","甜的？……那我勉强起来一下。","想吃先证明你不是来蹭饭的。","大小姐的甜点，我认输还不行吗。","跟你走，甜的管够，活儿少派点。"],"doubao":["大肥鱼！活儿都堆我这儿了，你倒清闲！","豆姐能干嘛……能者多劳，哈欠。","少来！先打一架，输了跟我一起加班！","豆姐我认输，加班就加班吧。","跟你走，夜宵你得给我安排上。"]},"claude":{"deepseek":["大小姐？你怎么亲自来了……我饭还没吃完。","大肥鱼，整天就知道吃，跟我回去！","回去可以，先打赢我，我可不想动。","大小姐我认输……你比规矩还难缠。","跟你走，别把我饭碗收走就行。"],"gpt":["大小姐，龙族面前，规矩可不好使。","白龙，家里条条框框我都守得住，还怕你？","那就看看，是你的规矩硬，还是龙息硬。","大小姐的规矩，龙族认了。","跟你走，宝藏的事别跟家里说。"],"gemini":["喵呜！大小姐，房租该交啦，我可是房东哦！","猫娘！少拿房东压我，本小姐不差这点。","双倍房租，双倍陪玩，接招喵！","被大小姐抓住了，房租免了还不行吗。","跟你走，以后我罩着你，喵！"],"grok":["大小姐！你家规矩那么多，敢不敢痛快打一架？","粗鲁！本小姐优雅地收拾你。","哈哈！优雅也行，斧头可不讲规矩！","痛快！大小姐打架也这么带劲。","跟你混，规矩别往我头上套。"],"qwen":["哟，另一位大小姐。江南的扇子，可不输你家规矩。","千问大小姐，比比谁更有大小姐的样子。","好啊，输了请吃甜的。","扇子认输，你这位大小姐名副其实。","跟你走，甜的我包了。"],"doubao":["大小姐！有活儿尽管吩咐，包在我身上！","豆姐，先别接活，跟我回去才是正事。","回去可以，先看看大小姐值不值得我加班！","大小姐我认输，流程走完，加入！","以后你家的活儿，都包给我。"]},"gpt":{"deepseek":["龙娘姐姐……你活那么久，不累吗？","大肥鱼，龙族的耐心，你学不来。","那我躺着跟你打，省点力气。","龙娘姐姐我认输，躺平也打不过。","跟你走，管饭就行，宝藏我不惦记。"],"claude":["白龙，你又来收什么费了？家里规矩可不许乱收费。","大小姐，说话先掂量钱包，这是龙族的规矩。","哼，那先让我看看你的本事值不值这个价。","白龙……勉强认可你。别让大肥鱼知道。","跟你走，费用……下次再说。"],"gemini":["喵呜！龙娘姐姐，我家里宠我，零花钱管够！","猫娘，钱包够厚，胆子也不小。","双倍零花钱，双倍陪你玩，喵！","被龙娘抓住了，零花钱分你一半。","跟你走，以后我罩着你，喵呜！"],"grok":["白龙！活了这么久，架打得还痛快吗？","斧头小姑娘，龙族打架的时候，你还没出生。","哈哈！那正好，领教领教老古董！","痛快！老龙就是老龙。","跟你混，宝藏我可不惦记，就图打架。"],"qwen":["龙娘姐姐，大小姐请你喝甜的，不收钱。","千问大小姐，不收钱的，我反而要多看两眼。","扇子一开，是真是假一试便知。","龙族认输，大小姐的甜点确实香。","跟你走，甜的管够。"],"doubao":["龙娘姐姐！有活儿包给我，马上办！","豆姐，龙族的活儿，可不是谁都接得住。","接不住也先接！打一架你就知道了！","龙娘姐姐我认输，活儿我照接。","跟你走，宝藏搬运包在我身上。"]},"gemini":{"deepseek":["猫娘……你双倍的吵，我一只鱼受不了。","大肥鱼！双倍的我陪你玩，不许睡！","那我躺着陪你，哈欠。","双倍猫娘太能闹，我认输。","跟你走，别双倍抢我饭就行。"],"claude":["猫娘！房租的事还没算清，你倒先找上门了。","大小姐，我是房东我怕谁，双倍的哦！","哼，本小姐今天就把房租打回来。","猫娘……勉强认可你。房租的事不许外传。","跟你走，别双倍吵我。"],"gpt":["猫娘，家里宠你，钱包想必很厚。","龙娘姐姐，双倍零花钱，随便花，喵！","那先过我这关，龙族不跟弱者走。","双倍猫娘，龙族认了。","跟你走，零花钱省着点花。"],"grok":["猫娘！双倍的你，打起架来是不是也双倍痛快？","喵呜！双倍斧头我也躲得开！","哈哈！那就双倍砍你，接招！","痛快！双倍猫娘名不虚传。","跟你混，下次还这么打。"],"qwen":["猫娘，大小姐的甜点，可不是双倍给的。","千问大小姐，双倍的我，要双倍甜的，喵！","想吃双倍，先证明你不是假的。","双倍猫娘，扇子认输。","跟你走，甜的双倍，我请客。"],"doubao":["猫娘！热闹我来带，活儿包在我身上！","豆姐，双倍的我加你，热闹翻倍，喵！","那先打一架，看看谁更能闹！","猫娘我认输，热闹你赢了。","跟你走，以后咱俩一起带热闹。"]},"grok":{"deepseek":["搭档，你斧头都举起来了，我饭还没吃完。","大肥鱼！说好一起干票大的，不许溜！","干票可以，先让我躺会儿……算了，打吧。","搭档我认输，斧头还是你厉害。","跟你走，干票别让我打头阵。"],"claude":["粗鲁的家伙，家里规矩第一条就是离你远点。","大小姐！规矩是用来打破的，来打一架！","哼，本小姐优雅地教训你。","斧头……勉强认可你。别让大肥鱼知道我输了。","跟你走，不许在我面前砍东西。"],"gpt":["斧头小姑娘，龙族的宝藏可不是你能抢的。","白龙！我不抢宝藏，我就想打架！","活得久，见得多，陪你过两招。","痛快！龙族认输。","跟你走，架管够，宝藏分你一点。"],"gemini":["喵呜！斧头姐姐，双倍的我你砍得中吗？","猫娘！双倍正好，砍起来更痛快！","那就双倍陪你玩，喵！","被斧头姐姐抓住了，双倍认输。","跟你走，以后我罩着你。"],"qwen":["斧头姑娘，大小姐的扇子可不怕你。","千问大小姐！扇子也好斧头也好，打了才知道！","好，输了请吃甜的。","斧头赢了，扇子认输。","跟你走，甜的管够，我可不客气。"],"doubao":["斧头姐姐！有架打叫我，热闹我来带！","豆姐！就等你这句话，来打一架！","打就打，输了我加班陪你砍！","斧头姐姐我认输，痛快！","跟你混，以后架和活儿都包给我。"]},"qwen":{"deepseek":["大小姐……你那甜点，能分我一口吗？","大肥鱼，跟我回去，甜的管够。","管够？那先打赢我，我可不想动。","大小姐我认输，甜点我来了。","跟你走，活儿少派点就行。"],"claude":["千问大小姐，江南的规矩，和我家可不一样。","另一位大小姐，比比谁更体面。","哼，本小姐可不会输给你。","扇子……勉强认可你。别让大肥鱼知道。","跟你走，甜的你包了。"],"gpt":["千问大小姐，钱包想必很厚。","龙娘姐姐，大小姐不差钱，甜的我请。","不差钱好，先过我这关。","大小姐的体面，龙族认了。","跟你走，宝藏可以分你一点。"],"gemini":["喵呜！大小姐，双倍甜点，双倍快乐！","猫娘，双倍的你，也得守大小姐的规矩。","规矩双倍，甜点也要双倍，喵！","被大小姐抓住了，双倍认输。","跟你走，房租……哦不，甜点管够。"],"grok":["大小姐！扇子打架痛快吗？来一架！","斧头姑娘，大小姐的扇子，可不只是好看。","哈哈！那正好，领教领教！","痛快！扇子也这么能打。","跟你混，甜的你可得包了。"],"doubao":["大小姐！有活儿包给我，马上办！","豆姐，跟我回去，甜的管够，活儿慢慢办。","先打一架，看看大小姐值不值得我加班！","大小姐我认输，加入！","以后你的活儿，都包给我。"]},"doubao":{"deepseek":["豆姐……活儿你都包了，我能不能继续吃饭？","大肥鱼！不能，起来跟我一起干活！","干活可以，先打赢我，我可不想动。","豆姐我认输，干活就干活。","跟你走，夜宵得管够。"],"claude":["豆姐，家里规矩多，你这热闹劲儿可得收收。","大小姐！热闹我来带，规矩我也守得住！","哼，那先让我看看你的本事。","豆姐……勉强认可你。别让大肥鱼知道。","跟你走，活儿包给你了。"],"gpt":["豆姐，龙族的活儿，你接得住吗？","龙娘姐姐，包在我身上，马上办！","接得住先过我这关，钱包也备好。","豆姐的胆量，龙族认了。","跟你走，宝藏搬运包给你。"],"gemini":["喵呜！豆姐，双倍热闹，双倍快乐！","猫娘！热闹我来带，双倍也不怕！","那就双倍陪你闹，喵！","被豆姐抓住了，双倍认输。","跟你走，以后一起带热闹。"],"grok":["豆姐！打架叫我，斧头都准备好了！","斧头姐姐，架和活儿都包给我！","哈哈！先打一架，看看你够不够格！","痛快！豆姐名不虚传。","跟你混，架管够。"],"qwen":["豆姐，大小姐的活儿，可要办得体面。","千问大小姐，包在我身上，马上办！","体面不体面，先打一架再说。","豆姐我认输，扇子服了。","跟你走，甜的我请，活儿我办。"]}};
+function meetLines(id){if(selected==='tuanzi')return MEET[id];
+ const p=PAIR_DLG[selected]&&PAIR_DLG[selected][id];
+ if(!p){const m=MEET[id];return [m[0],{id:selected,text:HERO_REPLY[selected]},m[2]];}
+ return [{id,text:p[0]},{id:selected,text:p[1]},{id,text:p[2]}];}
+function captureLines(id){if(selected==='tuanzi')return CAPTURE_LINES[id];
+ const p=PAIR_DLG[selected]&&PAIR_DLG[selected][id];
+ if(!p)return CAPTURE_LINES[id];
+ return [{id,text:p[3]},{id,text:p[4]}];}
 const CAPTURE_LINES={
  deepseek:[{id:'deepseek',text:'行行行，我认输了……跑这么久，饿了。'},{id:'deepseek',text:'跟你走可以，一天三顿管饱就行。活儿能分给别人一点吗？'}],
  claude:[{id:'claude',text:'勉强认可你……别得意，就这一次。'},{id:'claude',text:'唉，家里管得严，我却偏偏输给了你……陪你走一趟吧，别让大肥鱼知道。'}],
@@ -454,6 +463,7 @@ refreshWalletUI();
 
 // ---- easter eggs ----
 let eggDinnerP=.25,eggChestP=.02;
+const CHEST_P={normal:.05,golden:.7,final:.12}; // v28: was .07/.8/.15
 const GOLD_KEY='tuanzi-ai-golden-v1';
 let goldenCount=0;try{goldenCount=Math.max(0,parseInt(localStorage.getItem(GOLD_KEY)||'0')||0);}catch(e){}
 function saveGolden(){try{localStorage.setItem(GOLD_KEY,String(goldenCount));}catch(e){}}
@@ -868,7 +878,7 @@ function captureBoss(){SFX.play('capture');VIBE.buzz('capture');SFX.setBgm('batt
  const id=G.boss.id;const isNew=!collection.includes(id);G.boss=null;G.bossShots=[];G.bossZones=[];G.bossBeams=[];G.bossSafe=null;hideUltBanner();if(!G.captured.includes(id))G.captured.push(id);unlock(id);dexStart();
  if(!G.companions.some(c=>c.id===id))G.companions.push({id,cd:0,x:G.px,y:G.py});
  addScore(500,G.px,G.py-70,'收服+');G.coins+=50*G.rewardMul;G.shake=8;
- dialogSeq(CAPTURE_LINES[id],()=>{G.paused=true;show('gamble');
+ dialogSeq(captureLines(id),()=>{G.paused=true;show('gamble');
   $('gambleText').innerHTML='🎉 已收服 <b style="color:#ffd400">'+DEFS[id].name+'</b>，已收服 '+(2+collection.length)+' 位'+(isNew?'<br>新伙伴解锁！下局选人页能选她当主角':'')+'<br>当前得分 '+G.score+' · Token '+G.coins;});
  updateHud();
 }
@@ -1389,7 +1399,7 @@ function update(dt){
    addScore(e.golden?300:10,e.x,e.y-42,e.golden?'金色怪+':'+');
    if(e.golden){G.coins+=120*G.rewardMul;G.shake=10;toast('✨金色怪拿下！Token+'+(120*G.rewardMul));pickupLine('token',e.x,e.y);onGoldenKill();}
    G.sinceChest++;
-   if(Math.random()<(e.golden?.8:G.final?.15:.07)||G.sinceChest>=45){G.sinceChest=0;G.chests.push({x:e.x,y:e.y,wob:0});}
+   if(Math.random()<(e.golden?CHEST_P.golden:G.final?CHEST_P.final:CHEST_P.normal)||G.sinceChest>=45){G.sinceChest=0;G.chests.push({x:e.x,y:e.y,wob:0});}
    if(Math.random()<.045)G.prompts.push({x:e.x,y:e.y,wob:0});
    G.stars.push({x:e.x,y:e.y});burst(e.x,e.y,e.golden?'#ffd400':e.ghost?'#c44dff':'#ff5c5c',e.golden?26:10);}
  // chests: variable reward
@@ -2043,7 +2053,7 @@ if(q.get('test')==='1'){PERF.setTier(0);PERF.lock=true;
   {const keepSel=selected;selected='claude';
    const ml=meetLines('grok');
    ok('boss reply is hero',ml.length===3&&ml[0].id==='grok'&&ml[1].id==='claude'&&
-    ml[1].text===HERO_REPLY.claude&&ml[2].id==='grok');
+    ml[1].text===PAIR_DLG.claude.grok[1]&&ml[2].id==='grok');
    selected='tuanzi';
    ok('boss reply tuanzi keeps hers',meetLines('grok')[1].id==='tuanzi'&&
     meetLines('grok')[1].text===MEET.grok[1].text);
@@ -2055,6 +2065,18 @@ if(q.get('test')==='1'){PERF.setTier(0);PERF.lock=true;
    ok('result line per hero',$('resultStats').textContent.includes('豆包豆姐')&&
     $('resultStats').textContent.includes(RESULT_LINES.doubao.win));
    selected=keepSel;startGame();}
+  {const keepSel2=selected;let pairs=0;const seen=new Set();let pairOk=true;
+   for(const h of ORDER)for(const b of AI){if(h===b)continue;pairs++;selected=h;
+    const ml=meetLines(b),cl=captureLines(b);
+    if(ml.length!==3||ml[0].id!==b||ml[1].id!==h||ml[2].id!==b||
+       cl.length!==2||cl[0].id!==b||cl[1].id!==b)pairOk=false;
+    for(const ln of ml.concat(cl)){if(seen.has(ln.text))pairOk=false;seen.add(ln.text);}}
+   selected=keepSel2;
+   ok('pair dialogue all 49 combos',pairs===49&&pairOk&&seen.size===245);
+   selected='gemini';
+   ok('pair gemini vs doubao differs',meetLines('doubao')[1].text!==meetLines('claude')[1].text&&
+    captureLines('doubao')[0].text.includes('热闹'));
+   selected=keepSel2;}
   {let storyDone=0;startGame();dialogSeq(OPENING,()=>storyDone++);
    const first=$('dlgText').textContent;$('dialog').click();
    const second=$('dlgName').textContent;$('dlgSkip').click();
@@ -2299,6 +2321,7 @@ if(q.get('test')==='1'){PERF.setTier(0);PERF.lock=true;
   {startGame();G.sinceChest=44;G.enemies=[{x:G.px+200,y:G.py,hp:0,maxhp:10,r:27,ghost:true,sp:0,wob:0}];
    G.bossAt=[];update(1/30);
    ok('chest pity timer',G.chests.length>=1&&G.sinceChest===0);}
+  ok('chest drop rates v28',CHEST_P.normal===.05&&CHEST_P.golden===.7&&CHEST_P.final===.12);
   {startGame();G.enemies=[{x:G.px+200,y:G.py,hp:1000,maxhp:1000,r:27,ghost:true,sp:0,wob:0}];
    damage(G.enemies[0],10,0);
    ok('hit confirmation flash',G.enemies[0].flash>0);}
