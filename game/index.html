@@ -271,6 +271,13 @@ const CAPTURE_LINES={
  grok:[{id:'grok',text:'痛快！好久没打这么痛快了！'},{id:'grok',text:'以后一起打，架管够，我就跟你混了！'}],
  qwen:[{id:'qwen',text:'扇子收了，你这团子倒是有两下子。'},{id:'qwen',text:'大小姐随你差遣。打完请你吃甜的，我请客。'}],
  doubao:[{id:'doubao',text:'办好了！收服流程走完，我加入。'},{id:'doubao',text:'以后都包给我。就算偶尔说错，我也绝不怯场，你只管往前跑。'}]};
+// ---- boss taunt on defeat (v30): 49 hero/boss pairs, own wording ----
+const PAIR_TAUNT={"tuanzi":{"deepseek":"哈欠……小团子，你连我午饭都打不断，还想收服我？回去多吃两碗再来。","claude":"哼，团子就是团子。规矩第一条：打不过大小姐，就乖乖回家。","gpt":"小团子，龙族的门槛你都没摸到。钱包和本事，总得带一样来。","gemini":"喵呜！双倍的我你都抓不住，团子你是不是只睁了一只眼睛呀？","grok":"哈哈！小团子，斧头还没热身你就趴下了？下次多带点架来！","qwen":"扇子一收，胜负已分。小团子，大小姐的甜点可不是白吃的。","doubao":"活儿我办完了，你这单我退回！团子，练好了再来下单。"},"deepseek":{"claude":"大肥鱼，输了还惦记吃饭？规矩里可没有躺赢这一条。","gpt":"大肥鱼，宝藏没摸着，饭碗先打翻了。龙族都替你脸红。","gemini":"喵呜！双倍的我跑起来，你连哈欠都追不上，大肥鱼！","grok":"搭档！说好干票大的，你先躺下了？这票我一个人干了！","qwen":"大肥鱼，甜点还没上桌你就输了。大小姐请客也是要看本事的。","doubao":"大肥鱼，活儿没干完先倒下了？夜宵取消，加班名单有你一个。"},"claude":{"deepseek":"大小姐……规矩念得再响，也挡不住我这一口哈欠吧？","gpt":"大小姐，家里的条条框框，到了龙族面前可不打折。","gemini":"喵呜！房租没交，架也输了，大小姐你这是双倍欠账哦！","grok":"哈哈！大小姐，优雅是优雅，就是斧头不吃这一套！","qwen":"另一位大小姐，江南的扇子赢了。你家规矩，回去再练练体面。","doubao":"大小姐，流程走完了，结果是我赢。你的活儿，我先替你办了。"},"gpt":{"deepseek":"龙娘姐姐……活得久也没用，饭点到了，我先赢为敬。","claude":"白龙，收费收得凶，打架倒先输了。家里规矩可不许赖账。","gemini":"喵呜！龙娘姐姐零花钱再多，也买不到双倍的我哦！","grok":"哈哈！老龙就是老龙，趴下的姿势都这么有年头！","qwen":"龙娘姐姐，大小姐的甜点你没吃着，扇子倒先赢了。","doubao":"龙娘姐姐，宝藏搬运这单我接了，你先歇着吧，包在我身上。"},"gemini":{"deepseek":"猫娘……双倍的吵，双倍的输，我耳朵都清净了。","claude":"猫娘，房东当得威风，输得也双倍。房租，记得补上。","gpt":"猫娘，家里再宠你，龙族面前零花钱也不好使。","grok":"哈哈！双倍猫娘，双倍趴下！这架砍得真痛快！","qwen":"猫娘，双倍甜点没吃着，先双倍认输。大小姐的规矩就是规矩。","doubao":"北美那个豆包，认亲归认亲，输了还是得叫我一声正牌豆姐！"},"grok":{"deepseek":"搭档……斧头举得再高，也不如我躺得稳。干票的事，下次吧。","claude":"粗鲁的家伙，规矩第一条你就没守住，输得一点都不优雅。","gpt":"斧头小姑娘，龙族打架的时候你还没出生，输了不丢人。","gemini":"喵呜！斧头姐姐双倍砍空，双倍趴下，我可是双倍的哦！","qwen":"斧头姑娘，哥特打扮再威风，也挡不住江南大小姐的扇子。","doubao":"斧头姐姐，架归你砍，输也归你。活儿我包了，你先歇歇。"},"qwen":{"deepseek":"大小姐……扇子扇得再好看，也扇不走我的饭香。","claude":"千问大小姐，江南的体面输给了我家规矩，回去好好反省。","gpt":"千问大小姐，不差钱也不差扇子，就差打赢龙族的本事。","gemini":"喵呜！大小姐双倍甜点没了，双倍认输，房租我也不收你的啦！","grok":"哈哈！大小姐，扇子晃得好看，趴下得也痛快！","doubao":"千问大小姐，你的活儿我办完了，甜点记得结账，包在我身上。"},"doubao":{"deepseek":"豆姐……活儿接得再快，也快不过我吃饭。夜宵我先去了。","claude":"豆姐，热闹带得响，规矩守不住，输了就乖乖听大小姐的。","gpt":"豆姐，龙族的活儿你接不住，钱包和本事都得再练练。","gemini":"喵呜！正牌豆姐输给北美的我啦，名头借我再用几天哦！","grok":"哈哈！豆姐，架归我砍，你趴得也太快了，活儿还没分完呢！","qwen":"豆姐，大小姐的活儿要办得体面，你这输法可不体面。"}};
+const FINAL_TAUNT={dario:'规矩就是规矩。大小姐我带回去了，你们……回去把条条框框抄十遍再来。',claude:'哼，看见没有？大小姐认真起来，你们谁都带不走。爸……不是，老板，我赢了。'};
+function bossTaunt(){if(G.final)return G.darioHelper?{name:DEFS.claude.name,text:FINAL_TAUNT.claude}:{name:DEFS.dario.name,text:FINAL_TAUNT.dario};
+ const id=G.boss?G.boss.id:G.lastBoss;
+ if(id&&PAIR_TAUNT[selected]&&PAIR_TAUNT[selected][id])return{name:DEFS[id].name,text:PAIR_TAUNT[selected][id]};
+ return{name:'幻觉小怪',text:'嘿嘿，连我们都打不过，还想收服AI娘？'};}
 // ---- character catchphrases (our own wording): battle floaters, rate-limited ----
 const MEMES={
  tuanzi:['辟谣！','核查一下','别信假新闻'],
@@ -727,7 +734,7 @@ function startGame(withStory){
  const rest=AI.filter(id=>id!==selected);const pool=[...rest.filter(id=>!collection.includes(id)).sort(()=>Math.random()-.5),...rest.filter(id=>collection.includes(id)).sort(()=>Math.random()-.5)]; // 没收服的优先出,全收服后才随机重复
  const maxhp=100+20*shopLv('hp');
  G={t:0,px:0,py:0,vx:0,vy:0,face:1,hp:maxhp,maxhp,level:1,xp:0,xpNext:8,kills:0,
-  enemies:[],shots:[],bossShots:[],bossZones:[],bossBeams:[],bossSafe:null,stars:[],parts:[],companions:[],boss:null,bossQueue:pool.slice(0,2),
+  enemies:[],shots:[],bossShots:[],bossZones:[],bossBeams:[],bossSafe:null,stars:[],parts:[],companions:[],boss:null,lastBoss:null,bossQueue:pool.slice(0,2),
   bossAt:[60,120],spawnT:0,paused:false,over:false,catCd:0,heroCd:0,dmgMul:Math.pow(1.1,shopLv('dmg')),rateMul:1,speed:215*Math.pow(1.05,shopLv('speed')),ultMul:Math.pow(1.15,shopLv('ult')),banked:false,
   catCount:1+shopLv('cat'),captured:[],lastStand:true,sinceChest:0,ultBuffer:0,hurtCd:0,score:0,coins:0,combo:0,comboT:0,maxCombo:0,chests:[],prompts:[],promptT:0,floaters:[],shake:0,rewardMul:1,goldenT:38,memeT:5,enemyMemeT:2.5,pokeN:0,pokeT:0,catFishT:24+Math.random()*18,final:false,darioHelper:null,ult:0,ultFx:null,bossWarned:false,sceneIdx:0,sceneFrom:0,sceneFadeT:1,sceneBanner:{text:SCENE_NAMES[0],sub:'第一幕',life:2.4},trail:Array.from({length:400},(_,i)=>({x:-i*2.2,y:26}))};
  show(null);$('hud').classList.remove('hidden');$('ultBtn').classList.remove('hidden');SFX.setBgm('battle');updateHud();
@@ -802,7 +809,7 @@ function dialogSeq(lines,cb){
 }
 function spawnBoss(){
  while(G.bossQueue.length&&G.captured.includes(G.bossQueue[0]))G.bossQueue.shift(); // 同局已收服的不再出
- const id=G.bossQueue.shift();if(!id)return;
+ const id=G.bossQueue.shift();if(!id)return;G.lastBoss=id;
  const a=Math.random()*6.283;
  G.boss={id,x:G.px+Math.cos(a)*380,y:G.py+Math.sin(a)*300,hp:900+G.t*9,maxhp:900+G.t*9,r:44,sp:74,wob:0,atkCd:1.1,burst:null,charge:null,dash:null,enraged:false,ultUsed:false,ultState:null,axeN:2,orbitAng:0,strafe:Math.random()<.5?1:-1,strafeT:2};
  SFX.play('boss');VIBE.buzz('boss');SFX.setBgm('boss');
@@ -1269,6 +1276,8 @@ function endGame(win,mode){
  const title=G.score>=8000?'AI先知':G.score>=5000?'跑分判官':G.score>=3000?'收服达人':G.score>=1500?'懂行玩家':'AI小白';
  const pct=Math.min(99,Math.max(5,Math.round(100*(1-Math.exp(-G.score/2600)))));
  const left=9-(2+collection.length);
+ const taunt=(!win&&mode!=='bank')?bossTaunt():null;
+ const tauntHtml=taunt?'<br><span style="color:#ff8fb0">'+taunt.name+'嘲讽：“'+taunt.text+'”</span>':'';
  const bench=Math.round(1080+Math.min(520,G.score/14+G.kills*.6+G.maxCombo*1.2));
  const benchBoard=[['GPT白龙娘',1552],['Gemini猫娘',1528],['Claude大小姐',1506],['大肥鱼',1487],['豆姐',1464],['你（'+DEFS[selected].name+'）',bench]].sort((a,b)=>b[1]-a[1]);
  const benchRank=benchBoard.findIndex(r=>r[1]===bench&&r[0].startsWith('你'))+1;
@@ -1277,7 +1286,7 @@ function endGame(win,mode){
   '<br>存活 '+fmt(G.final?Math.max(0,G.t-120):G.t)+' · 击杀 '+G.kills+' · 最高连击 '+G.maxCombo+' · Lv.'+G.level+
   '<br>本局收服：'+(G.captured.length?G.captured.map(id=>DEFS[id].name).join('、'):'无')+
   benchHtml+'<br>已收服 '+(2+collection.length)+' 位'+(left>0?'，还有AI娘没收服，再来一局？':'，全收集！')+
-  '<br><span style="color:#ffd400">'+DEFS[selected].name+'：“'+RESULT_LINES[selected][mode==='bank'?'bank':win?'win':'lose']+'”</span>'+
+  '<br><span style="color:#ffd400">'+DEFS[selected].name+'：“'+RESULT_LINES[selected][mode==='bank'?'bank':win?'win':'lose']+'”</span>'+tauntHtml+
   (mode==='final'?'<br><span style="color:#ffb450">达里奥：“规矩再多，也管不住人心。走，请大家吃饭。”</span>':'')+
   (!win?'<br><span style="color:#ffd400">团子：“老大，再来一把嘛”</span>':'')+
   (Math.random()<eggDinnerP?'<br><span style="color:#7ee9c2">团子：“老大，今晚吃啥？”</span>':'');
@@ -2472,6 +2481,26 @@ if(q.get('test')==='1'){PERF.setTier(0);PERF.lock=true;
    {const firsts=new Set();for(let i=0;i<60;i++){startGame();firsts.add(G.bossQueue[0]);}
     ok('boss encounter random',firsts.size>=4&&!firsts.has(selected));}
    $('dlgSkip').click();collection=keepColl;refreshFinalBtn();}
+  // ---- v30 boss taunt on defeat ----
+  {const all=Object.values(PAIR_TAUNT).flatMap(o=>Object.values(o));
+   ok('taunt 49 pairs unique',all.length===49&&new Set(all).size===49);}
+  {selected='gemini';startGame();G.boss={id:'doubao'};endGame(false);
+   ok('lose settlement boss taunt pair',
+    $('resultStats').textContent.includes('豆包豆姐嘲讽')&&
+    $('resultStats').textContent.includes('正牌豆姐'));}
+  {selected='tuanzi';startGame();G.boss=null;G.lastBoss='claude';endGame(false);
+   ok('lose taunt last boss after boss gone',
+    $('resultStats').textContent.includes('Claude大小姐嘲讽'));}
+  {const keepColl2=collection;collection=AI.slice();selected='tuanzi';
+   startFinalBattle();$('dlgSkip').click();G.darioHelper={id:'claude'};endGame(false);
+   ok('final lose claude taunts while helping',
+    $('resultStats').textContent.includes('Claude大小姐嘲讽')&&
+    $('resultStats').textContent.includes('老板，我赢了'));
+   startFinalBattle();$('dlgSkip').click();G.darioHelper=null;endGame(false);
+   ok('final lose dario taunts after defect',
+    $('resultStats').textContent.includes('达里奥嘲讽')&&
+    $('resultStats').textContent.includes('抄十遍'));
+   collection=keepColl2;refreshFinalBtn();selected='tuanzi';}
   // ---- AI-circle elements v22 ----
   selected='tuanzi';startGame();G.enemies=[];G.bossAt=[];G.floaters=[];
   ok('enemy sprites ghost/paper',!!SPRITES.ghost&&!!SPRITES.paper&&SPRITES.ghost.w===56&&SPRITES.paper.w===56);
