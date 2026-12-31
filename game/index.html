@@ -3,11 +3,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>团子收服AI娘</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{touch-action:none;overscroll-behavior:none}
+#wrap{touch-action:none}
+#shopList{touch-action:pan-y}
 body{margin:0;background:#05060a;color:#fff;font-family:"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
-#wrap{position:relative;width:min(100vw,430px);height:min(100dvh,844px);margin:0 auto;background:#070812;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;height:100dvh}
+#wrap{position:relative;width:min(100vw,430px,calc(100dvh*430/844));aspect-ratio:430/844;margin:0 auto;background:#070812;overflow:hidden;flex:none}
 canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
-.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:28px 20px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(600px 400px at 50% 0%,#2a2350 0%,#070812 60%);z-index:5}
+.panel{position:absolute;inset:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;padding:28px 20px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(600px 400px at 50% 0%,#2a2350 0%,#070812 60%);z-index:5}
 .hidden{display:none!important}
 h1{font-size:42px;margin:14px 0 4px;color:#ffd400;text-shadow:0 3px 0 #7a4d00;letter-spacing:2px}
 .sub{color:#b9bce0;font-size:14px;text-align:center;line-height:1.6}
@@ -18,7 +22,7 @@ h1{font-size:42px;margin:14px 0 4px;color:#ffd400;text-shadow:0 3px 0 #7a4d00;le
 #heroRow canvas{image-rendering:pixelated}
 #hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 112px;z-index:3;pointer-events:none;font-weight:700;text-shadow:0 1px 2px #000}
 #hud .row{display:flex;justify-content:space-between;align-items:center;font-size:15px}
-#hpbar,#xpbar{height:9px;background:#22253f;border-radius:5px;overflow:hidden;margin-top:6px}
+#hpbar,#xpbar,.hpbar2{height:9px;background:#22253f;border-radius:5px;overflow:hidden;margin-top:6px}
 #hpfill{height:100%;background:linear-gradient(90deg,#ff5c7a,#ffb3c1);width:100%}
 #xpbar{height:6px}#xpfill{height:100%;background:#ffd400;width:0}
 #bossbar{margin-top:6px}#bossfill{height:100%;background:#c44dff;width:100%}
@@ -55,7 +59,7 @@ h1{font-size:42px;margin:14px 0 4px;color:#ffd400;text-shadow:0 3px 0 #7a4d00;le
 .setRow .hint{color:#9aa0c8;font-size:12px;margin-top:2px}
 #vibeToggle{width:100%;margin-top:6px;background:#171b36;border:2px solid #343a68;color:#fff;border-radius:14px;font-size:17px;font-weight:800;padding:13px;cursor:pointer}
 #vibeToggle.on{border-color:#ffd400;color:#ffd400}
-#ultBtn{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;width:76px;height:76px;border-radius:50%;border:3px solid #ffd400;background:radial-gradient(circle at 35% 30%,#fff3a6,#ffb800);color:#231a00;font-weight:900;font-size:14px;box-shadow:0 0 22px #ffb80088;cursor:pointer}
+#ultBtn{touch-action:none;position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;width:76px;height:76px;border-radius:50%;border:3px solid #ffd400;background:radial-gradient(circle at 35% 30%,#fff3a6,#ffb800);color:#231a00;font-weight:900;font-size:14px;box-shadow:0 0 22px #ffb80088;cursor:pointer}
 #ultBtn:disabled{filter:grayscale(1);opacity:.45;box-shadow:none}
 #lowhp{position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 90px 34px rgba(255,30,60,.75);display:none}
 #lowhp div{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:34px;font-weight:900;color:#fff;text-shadow:0 3px 0 #a00}
@@ -63,7 +67,7 @@ h1{font-size:42px;margin:14px 0 4px;color:#ffd400;text-shadow:0 3px 0 #7a4d00;le
 .mech{margin-top:14px;color:#9aa0c8;font-size:12px;line-height:1.7;text-align:center;max-width:360px}
 #dexStart{margin-top:12px;background:#14172c;border:1px solid #2c3054;border-radius:12px;padding:8px 14px;font-size:14px}
 #dexStart b{color:#ffd400}
-#walletBar{margin-top:10px;display:flex;gap:10px;align-items:center}
+.walletBar{margin-top:10px;display:flex;gap:10px;align-items:center}
 .coinPill{background:#14172c;border:1px solid #ffd400;border-radius:99px;padding:7px 16px;font-weight:900;color:#ffd400;font-size:16px}
 .shopBtn{background:linear-gradient(#ffe45c,#ffb800);color:#231a00;border:0;border-radius:99px;font-size:16px;font-weight:900;padding:9px 20px;box-shadow:0 4px 0 #9a6a00;cursor:pointer}
 .shopBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #9a6a00}
@@ -90,13 +94,14 @@ h1{font-size:42px;margin:14px 0 4px;color:#ffd400;text-shadow:0 3px 0 #7a4d00;le
 #finalBtn.locked{background:linear-gradient(#4a4e66,#2c3050);box-shadow:0 5px 0 #171a2e;color:#aab0d8;font-size:16px}
 #finalBtn{background:linear-gradient(#c44dff,#7a1fd0);color:#fff;border:0;border-radius:16px;font-size:20px;font-weight:900;padding:14px 36px;margin-top:14px;box-shadow:0 5px 0 #4a0f80;cursor:pointer}
 #ultWarnText{font-size:17px;font-weight:800;color:#ffd400;text-shadow:0 2px 4px #000;margin-top:4px}
+@media (max-height:520px){#hud{padding:6px 8px 6px 76px}#hud .row{font-size:11px}#muteBtn,#settingsBtn{width:32px;height:32px;font-size:15px}#settingsBtn{left:48px}#combo{top:96px}#comboNum{font-size:26px}#ultBtn{width:56px;height:56px;font-size:12px}h1{font-size:28px}.panel{padding:14px 14px}.btn{font-size:18px;padding:11px 30px;margin-top:10px}.mech{display:none}}
 </style></head><body>
 <div id="wrap">
 <canvas id="game" width="430" height="844"></canvas>
 <div id="hud" class="hidden">
  <div class="row"><span id="time">0:00 / 3:00</span><span id="score">得分 0</span><span id="dex">已收服 2 位</span></div><div class="row" style="font-size:13px;margin-top:2px"><span id="coins">🪙 0</span><span id="grad">得分×1.0</span><span id="lvl">Lv.1</span></div>
  <div id="ctxLabel" style="font-size:11px;margin-top:4px;color:#9fd0ff">🧠 上下文窗口 128K/128K</div><div id="hpbar" style="margin-top:2px"><div id="hpfill"></div></div><div id="xpbar"><div id="xpfill"></div></div>
- <div id="bossbar" class="hidden"><div class="row" style="font-size:13px"><span id="bossName"></span><span>BOSS</span></div><div id="hpbar" style="margin-top:2px"><div id="bossfill"></div></div></div>
+ <div id="bossbar" class="hidden"><div class="row" style="font-size:13px"><span id="bossName"></span><span>BOSS</span></div><div class="hpbar2" style="margin-top:2px"><div id="bossfill"></div></div></div>
 </div>
 <button id="muteBtn" title="声音总开关">🔊</button><button id="settingsBtn" title="设置">⚙️</button><div id="toast"></div><div id="combo" class="hidden"><div id="comboNum">0连击</div><div id="comboSub"></div></div>
 <button id="ultBtn" class="hidden" disabled>大招<br>0%</button><div id="lowhp"><div>就差一点！</div></div><canvas id="eggFx" width="430" height="844"></canvas>
@@ -108,7 +113,7 @@ h1{font-size:42px;margin:14px 0 4px;color:#ffd400;text-shadow:0 3px 0 #7a4d00;le
  <div class="sub">拖动躲开幻觉与假新闻，橘猫自动发卡打怪<br>每60秒收服一位AI娘，撑满3分钟胜利！</div>
  <div id="heroRow"></div>
  <div id="dexStart">已收服 <b id="dexStartNum">2</b> 位</div>
- <div id="walletBar"><span class="coinPill">🪙 <span id="walletCoins">0</span></span><button class="shopBtn" id="shopBtnStart">🛒 Token商店</button></div>
+ <div class="walletBar"><span class="coinPill">🪙 <span id="walletCoins">0</span></span><button class="shopBtn" id="shopBtnStart">🛒 Token商店</button></div>
  <button class="btn" id="toSelect">选人物</button>
  <button class="btn2" id="quickStart">团子直接开打</button>
  <button class="btn2" id="settingsBtnStart">⚙️ 设置</button>
@@ -144,7 +149,7 @@ h1{font-size:42px;margin:14px 0 4px;color:#ffd400;text-shadow:0 3px 0 #7a4d00;le
 <div id="result" class="panel hidden" style="justify-content:center">
  <h1 id="resTitle">胜利！</h1><div id="resHero"></div><div id="resultStats"></div>
  <button class="btn" id="againBtn">再来一局</button>
- <div id="walletBar"><span class="coinPill">🪙 <span id="walletCoins2">0</span></span><button class="shopBtn" id="shopBtnResult">🛒 Token商店</button></div>
+ <div class="walletBar"><span class="coinPill">🪙 <span id="walletCoins2">0</span></span><button class="shopBtn" id="shopBtnResult">🛒 Token商店</button></div>
  <button class="btn2" id="backBtn">回选人页</button>
  <button class="btn2" id="settingsBtnResult">⚙️ 设置</button>
 </div>
@@ -313,7 +318,8 @@ function drawSprite(ctx,id,cx,cy,h,flip,bob,sil){
  ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();return w;}
 // ---- collection ----
 const KEY='tuanzi-ai-collection-v1';
-let collection=[];try{collection=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+let collection=[];try{const c=JSON.parse(localStorage.getItem(KEY)||'[]');
+ if(Array.isArray(c))collection=[...new Set(c.filter(id=>AI.includes(id)))];}catch(e){}
 function unlock(id){if(!collection.includes(id)){collection.push(id);try{localStorage.setItem(KEY,JSON.stringify(collection))}catch(e){}}}
 // ---- wallet & coin shop (meta progression) ----
 const WKEY='tuanzi-ai-wallet-v1';
@@ -325,11 +331,15 @@ const SHOP=[
  {id:'ult',ico:'⚡',name:'算力调度',desc:'每级大招充能速度 +15%',max:5,prices:[120,200,320,480,700]},
  {id:'chest',ico:'🍀',name:'开源权重好运',desc:'每级稀有开源权重概率 +2%（基础6%）',max:5,prices:[150,260,420,650,950]}];
 let wallet={coins:0,shop:{}};
-try{const w=JSON.parse(localStorage.getItem(WKEY)||'null');if(w&&typeof w.coins==='number')wallet=w;}catch(e){}
+try{const w=JSON.parse(localStorage.getItem(WKEY)||'null');
+ if(w&&Number.isFinite(w.coins))wallet={coins:Math.max(0,Math.floor(w.coins)),shop:(w.shop&&typeof w.shop==='object')?w.shop:{}};}catch(e){}
 if(!wallet.shop)wallet.shop={};
 function saveWallet(){try{localStorage.setItem(WKEY,JSON.stringify(wallet))}catch(e){}}
-function shopLv(id){return wallet.shop[id]||0;}
-function buyItem(id){
+function shopLv(id){const it=SHOP.find(x=>x.id===id),v=Math.floor(wallet.shop[id]);
+ return Number.isFinite(v)?Math.max(0,Math.min(it?it.max:5,v)):0;}
+let buyLockT=-1e9;
+function buyItem(id){const now=performance.now();
+ if(now-buyLockT<350)return false;buyLockT=now;
  const it=SHOP.find(x=>x.id===id),lv=shopLv(id);
  if(!it||lv>=it.max)return false;
  const price=it.prices[lv];
@@ -399,7 +409,7 @@ $('toSelect').onclick=()=>{renderSelect();show('select');};
 $('quickStart').onclick=()=>{selected='tuanzi';startGame(true);};
 $('startBtn').onclick=()=>startGame(true);
 $('againBtn').onclick=()=>startGame();
-$('backBtn').onclick=()=>{renderSelect();show('select');};
+$('backBtn').onclick=()=>{renderSelect();show('select');SFX.setBgm('menu');};
 $('shopBtnStart').onclick=()=>openShop('start');
 $('shopBtnResult').onclick=()=>openShop('result');
 $('shopBack').onclick=()=>show(shopReturn);
@@ -408,7 +418,7 @@ refreshWalletUI();
 // ---- easter eggs ----
 let eggDinnerP=.25,eggChestP=.02;
 const GOLD_KEY='tuanzi-ai-golden-v1';
-let goldenCount=0;try{goldenCount=parseInt(localStorage.getItem(GOLD_KEY)||'0')||0;}catch(e){}
+let goldenCount=0;try{goldenCount=Math.max(0,parseInt(localStorage.getItem(GOLD_KEY)||'0')||0);}catch(e){}
 function saveGolden(){try{localStorage.setItem(GOLD_KEY,String(goldenCount));}catch(e){}}
 const EggFx={cv:null,ctx:null,parts:[],rockets:[],running:false,last:0,
  init(){if(!this.cv){this.cv=$('eggFx');this.ctx=this.cv.getContext('2d');}},
@@ -542,7 +552,8 @@ const SFX={ctx:null,master:null,sfxGain:null,bgmGain:null,muted:false,musicVol:1
   const g=this.ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   src.connect(f);f.connect(g);g.connect(dest||this.sfxGain);src.start(t);},
  arp(notes,step,type,vol){const t=this.ctx.currentTime;notes.forEach((f,i)=>this.toneAt(f,t+i*step,.22,type||'triangle',vol||.13));},
- play(name){if(!this.ctx||this.muted)return;const t=this.ctx.currentTime,now=performance.now();
+ play(name){if(!this.ctx||this.muted)return;
+  if(this.ctx.state!=='running'){this.resume();return;}const t=this.ctx.currentTime,now=performance.now();
   switch(name){
    case 'shoot':if(now-this.lastShoot<95)return;this.lastShoot=now;
     this.toneAt(880,t,.07,'square',.035,520);break;
@@ -639,8 +650,8 @@ const VIBE={on:true,last:{},
   try{return navigator.vibrate(this.patterns[name]||30);}catch(e){return false;}},
  setOn(v){this.on=!!v;SFX.saveAudio();syncAudioUI();}};
 try{const a=JSON.parse(localStorage.getItem('tuanzi-ai-audio-v1')||'null');
- if(a){if(typeof a.music==='number')SFX.musicVol=Math.min(1,Math.max(0,a.music));
-  if(typeof a.sfx==='number')SFX.sfxVol=Math.min(1,Math.max(0,a.sfx));
+ if(a){if(Number.isFinite(a.music))SFX.musicVol=Math.min(1,Math.max(0,a.music));
+  if(Number.isFinite(a.sfx))SFX.sfxVol=Math.min(1,Math.max(0,a.sfx));
   SFX.muted=!!a.muted;if(typeof a.vibrate==='boolean')VIBE.on=a.vibrate;}
  else SFX.muted=localStorage.getItem('tuanzi-ai-mute-v1')==='1';}catch(e){}
 function syncAudioUI(){
@@ -654,8 +665,10 @@ function syncAudioUI(){
 syncAudioUI();
 $('muteBtn').onclick=e=>{e.stopPropagation();SFX.init();SFX.toggleMute();};
 $('musicSlider').oninput=e=>{SFX.init();SFX.setMusicVol(e.target.value/100);};
+let sfxPreviewT=0;
 $('sfxSlider').oninput=e=>{SFX.init();SFX.setSfxVol(e.target.value/100);
- if(SFX.sfxVol>0&&!SFX.muted)SFX.play('chest');};
+ const now=performance.now();
+ if(SFX.sfxVol>0&&!SFX.muted&&now-sfxPreviewT>220){sfxPreviewT=now;SFX.play('chest');}};
 $('vibeToggle').onclick=()=>{VIBE.setOn(!VIBE.on);if(VIBE.on)VIBE.buzz('chest');};
 // Settings overlay: reachable from start / result / mid-battle (gear button
 // is resident). Opening mid-battle pauses; closing restores prior pause.
@@ -674,7 +687,9 @@ addEventListener('pointerdown',()=>SFX.init());
 addEventListener('touchend',()=>SFX.init(),{passive:true});
 addEventListener('keydown',()=>SFX.init());
 document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='visible'&&SFX.ctx){SFX.resume();SFX.ensureBgm();}});
+ if(!SFX.ctx)return;
+ if(document.visibilityState==='visible'){SFX.resume();SFX.ensureBgm();}
+ else if(SFX.ctx.state==='running'&&SFX.ctx.suspend)SFX.ctx.suspend();});
 addEventListener('pageshow',()=>{if(SFX.ctx){SFX.resume();SFX.ensureBgm();}});
 addEventListener('focus',()=>{if(SFX.ctx){SFX.resume();SFX.ensureBgm();}});
 // ---- game state ----
@@ -698,17 +713,19 @@ function comboMul(){return 1+Math.min(2,G.combo*.05);}
 function addScore(n,x,y,label){const v=Math.round(n*gradMul()*comboMul()*G.rewardMul);G.score+=v;
  if(x!==undefined)G.floaters.push({x,y,text:(label||'+')+v,color:'#ffd400',life:.9,vy:-55,size:17});return v;}
 function fmt(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+const _hudCache={};
+function setText(id,v){if(_hudCache[id]!==v){_hudCache[id]=v;$(id).textContent=v;}}
 function updateHud(){
- $('time').textContent=G.final?'⚔️ 最终战':fmt(G.t)+' / 3:00';$('lvl').textContent='Lv.'+G.level;
- $('dex').textContent='已收服 '+(2+collection.length)+' 位';
- $('score').textContent='得分 '+G.score;$('coins').textContent='🪙 Token '+G.coins+(G.rewardMul>1?' ×'+G.rewardMul+'冒险中':'');
- $('grad').textContent='得分×'+gradMul().toFixed(1)+(G.t>=120?' · 怪潮加码!':'');
+ setText('time',G.final?'⚔️ 最终战':fmt(G.t)+' / 3:00');setText('lvl','Lv.'+G.level);
+ setText('dex','已收服 '+(2+collection.length)+' 位');
+ setText('score','得分 '+G.score);setText('coins','🪙 Token '+G.coins+(G.rewardMul>1?' ×'+G.rewardMul+'冒险中':''));
+ setText('grad','得分×'+gradMul().toFixed(1)+(G.t>=120?' · 怪潮加码!':''));
  const cb=$('combo');if(G.combo>=3){cb.classList.remove('hidden');
   $('comboNum').textContent=G.combo+'连击';$('comboSub').textContent='得分倍率×'+comboMul().toFixed(2)+' · 别断档！';}
  else cb.classList.add('hidden');
  const ub=$('ultBtn');ub.disabled=G.ult<100;ub.innerHTML=G.ult>=100?'大招<br>放！':'大招<br>'+Math.floor(G.ult)+'%';
  $('lowhp').style.display=(G.hp>0&&G.hp<=25&&!G.over)?'block':'none';
- $('ctxLabel').textContent='🧠 上下文窗口 '+Math.max(0,Math.round(G.hp/G.maxhp*128))+'K/128K'+(G.promptT>0?' · 📝提示词加成 '+Math.ceil(G.promptT)+'s':'');
+ setText('ctxLabel','🧠 上下文窗口 '+Math.max(0,Math.round(G.hp/G.maxhp*128))+'K/128K'+(G.promptT>0?' · 📝提示词加成 '+Math.ceil(G.promptT)+'s':''));
  $('hpfill').style.width=Math.max(0,G.hp/G.maxhp*100)+'%';
  $('xpfill').style.width=(G.xp/G.xpNext*100)+'%';
  if(G.boss){$('bossbar').classList.remove('hidden');$('bossName').textContent=DEFS[G.boss.id].name;
@@ -892,7 +909,11 @@ function castPlayerUlt(){
  G.floaters.push({x:G.px,y:G.py-96,text:u.name+'！',color:u.color,life:.96,vy:-42,size:27});
  toast('⚡大招：'+u.name+'！');updateHud();
  return true;}
-$('ultBtn').onclick=castPlayerUlt;
+$('ultBtn').addEventListener('pointerdown',e=>{e.preventDefault();castPlayerUlt();});
+// iOS Safari: block pinch/double-tap page zoom (user-scalable=no is ignored)
+for(const ev of['gesturestart','gesturechange','gestureend','dblclick'])
+ addEventListener(ev,e=>e.preventDefault(),{passive:false});
+addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
 function drawUltFx(){
  const fx=G.ultFx,u=PLAYER_ULT[fx.id],t=fx.t;
  const env=Math.min(1,t/.12,(fx.dur-t)/.18); // fade in/out envelope
@@ -1231,7 +1252,7 @@ function endGame(win,mode){
  const benchRank=benchBoard.findIndex(r=>r[1]===bench&&r[0].startsWith('你'))+1;
  const benchHtml='<br><span style="color:#9fd0ff">🏆 本局跑分 <b>'+bench+'</b> · 趣味榜第 '+benchRank+' 名</span><br><span style="font-size:12px;color:#aab0d8">'+benchBoard.map((r,i)=>(i+1)+'. '+r[0]+' '+r[1]).join('　')+'</span>';
  $('resultStats').innerHTML='<b style="color:#ffd400;font-size:24px">得分 '+G.score+'</b> · 本局Token 🪙+'+G.coins+'（总 🪙'+wallet.coins+'）<br>称号「'+title+'」· 超过 '+pct+'% 玩家（本地模拟）'+
-  '<br>存活 '+fmt(G.t)+' · 击杀 '+G.kills+' · 最高连击 '+G.maxCombo+' · Lv.'+G.level+
+  '<br>存活 '+fmt(G.final?Math.max(0,G.t-120):G.t)+' · 击杀 '+G.kills+' · 最高连击 '+G.maxCombo+' · Lv.'+G.level+
   '<br>本局收服：'+(G.captured.length?G.captured.map(id=>DEFS[id].name).join('、'):'无')+
   benchHtml+'<br>已收服 '+(2+collection.length)+' 位'+(left>0?'，还有AI娘没收服，再来一局？':'，全收集！')+
   '<br><span style="color:#ffd400">'+DEFS[selected].name+'：“'+RESULT_LINES[selected][mode==='bank'?'bank':win?'win':'lose']+'”</span>'+
@@ -1241,7 +1262,7 @@ function endGame(win,mode){
  if(left<=0||mode==='final')EggFx.launchFireworks();
 }
 function hurt(dmg){
- if(G.hurtCd>0)return;G.hurtCd=G.final?.6:.45;SFX.play('hurt');VIBE.buzz('hurt');G.hp-=dmg;G.shake=7;if(G.combo>=5)toast('连击断了！');G.combo=0;G.comboT=0;burst(G.px,G.py,'#ff5c7a',8);updateHud();
+ if(G.over||G.hurtCd>0)return;G.hurtCd=G.final?.6:.45;SFX.play('hurt');VIBE.buzz('hurt');G.hp-=dmg;G.shake=7;if(G.combo>=5)toast('连击断了！');G.combo=0;G.comboT=0;burst(G.px,G.py,'#ff5c7a',8);updateHud();
  if(G.hp<=0)endGame(false);
 }
 function damage(e,dmg,splash){if(e.id==='dario'&&G.darioHelper)dmg*=.05; // 大小姐助阵时达里奥规矩护盾,先打败她
@@ -1278,7 +1299,7 @@ function update(dt){
  if(G.pokeT>0){G.pokeT-=dt;if(G.pokeT<=0)G.pokeN=0;}
  G.catFishT-=dt;if(G.catFishT<=0){G.catFishT=G.final?12+Math.random()*8:24+Math.random()*18;
   if(Math.random()<.55)catFish();}
- helperUpdate(dt);
+ helperUpdate(dt);if(G.paused||G.over)return;
  // meme floaters: characters every ~6-9s, monsters every ~4-7s (not noisy)
  G.memeT-=dt;
  if(G.memeT<=0){G.memeT=6+Math.random()*3;
@@ -1294,7 +1315,7 @@ function update(dt){
  if(G.boss&&!G.bossWarned&&G.boss.hp<G.boss.maxhp*.15){G.bossWarned=true;toast('就差一点！收服她！');}
  for(const f of G.floaters){f.y+=f.vy*dt;f.life-=dt;}G.floaters=G.floaters.filter(f=>f.life>0);
  if(G.t>=180&&!G.final){endGame(true);return;}
- if(G.bossAt.length&&G.t>=G.bossAt[0]&&!G.boss){G.bossAt.shift();spawnBoss();}
+ if(G.bossAt.length&&G.t>=G.bossAt[0]&&!G.boss){G.bossAt.shift();spawnBoss();if(G.paused)return;}
  // move
  let mx=0,my=0;
  if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
@@ -1323,7 +1344,7 @@ function update(dt){
   const dx=G.px-e.x,dy=G.py-e.y,d=Math.hypot(dx,dy)||1;
   e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.wob+=dt*6;
   if(d<e.r+24)hurt(G.final?5:7);}
- bossUpdate(dt);bossProjectilesUpdate(dt);
+ bossUpdate(dt);if(G.paused||G.over)return;bossProjectilesUpdate(dt);if(G.over)return;
  // shots
  for(const s of G.shots){s.life-=dt;
   if(s.orbit){s.ang+=dt*5.2;s.x=G.px+Math.cos(s.ang)*86;s.y=G.py+Math.sin(s.ang)*86;}
@@ -1332,6 +1353,7 @@ function update(dt){
   for(const e of targets){if(e.hp<=0)continue;
    if(Math.hypot(e.x-s.x,e.y-s.y)<e.r+s.r){
     if(s.orbit){if(!s.hitAt||G.t-s.hitAt>.35){s.hitAt=G.t;damage(e,s.dmg,0);}break;}
+    if(s.pierce>0){s.hitSet=s.hitSet||new Set();if(s.hitSet.has(e))continue;s.hitSet.add(e);}
     damage(e,s.dmg,s.splash);
     if(s.pierce>0){s.pierce--;}else{s.life=0;}
     break;}}}
@@ -1345,19 +1367,22 @@ function update(dt){
    if(Math.random()<.045)G.prompts.push({x:e.x,y:e.y,wob:0});
    G.stars.push({x:e.x,y:e.y});burst(e.x,e.y,e.golden?'#ffd400':e.ghost?'#c44dff':'#ff5c5c',e.golden?26:10);}
  // chests: variable reward
- for(const ch of G.chests){ch.wob+=dt*5;
+ for(const ch of G.chests){ch.wob+=dt*5;ch.life=(ch.life===undefined?30:ch.life)-dt;if(ch.life<=0)ch.got=true;
   if(Math.hypot(G.px-ch.x,G.py-ch.y)<44){ch.got=true;openChest(ch);}}
  G.chests=G.chests.filter(c=>!c.got);
  if(G.promptT>0)G.promptT-=dt;
- for(const pr of G.prompts){pr.wob+=dt*5;
+ for(const pr of G.prompts){pr.wob+=dt*5;pr.life=(pr.life===undefined?25:pr.life)-dt;if(pr.life<=0)pr.got=true;
   if(Math.hypot(G.px-pr.x,G.py-pr.y)<46){pr.got=true;pickupPrompt(pr);}}
  G.prompts=G.prompts.filter(p=>!p.got);
  G.enemies=G.enemies.filter(e=>e.hp>0);
- for(const st of G.stars){const dx=G.px-st.x,dy=G.py-st.y,d=Math.hypot(dx,dy);
+ for(const st of G.stars){st.life=(st.life===undefined?30:st.life)-dt;if(st.life<=0)st.got=true;
+  const dx=G.px-st.x,dy=G.py-st.y,d=Math.hypot(dx,dy);
   if(d<130){st.x+=dx/(d||1)*340*dt;st.y+=dy/(d||1)*340*dt;}
-  if(d<30){st.got=true;G.xp++;
+  if(d<30&&!G.paused){st.got=true;G.xp++;
    if(G.xp>=G.xpNext){G.xp=0;G.level++;G.xpNext=Math.round(G.xpNext*1.45);levelUp();}}}
  G.stars=G.stars.filter(s=>!s.got);
+ if(G.floaters.length>90)G.floaters.splice(0,G.floaters.length-90);
+ if(G.parts.length>420)G.parts.splice(0,G.parts.length-420);
  for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}
  G.parts=G.parts.filter(p=>p.life>0);
  updateHud();
@@ -1632,6 +1657,7 @@ function drawEnemy(e,sx,sy){
   ctx.fillStyle='#7ee9c2';ctx.fillRect(sx-22,sy-44,44*Math.max(0,e.hp/e.maxhp),5);}
 }
 function draw(){
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.setLineDash([]);
  if(!G){drawBackground(0,0);requestAnimationFrame(draw);return;}
  const shx=G.shake?(Math.random()-.5)*G.shake:0,shy=G.shake?(Math.random()-.5)*G.shake:0;
  const camX=G.px-215+shx,camY=G.py-430+shy;
@@ -1773,10 +1799,16 @@ requestAnimationFrame(loop);requestAnimationFrame(draw);
 // input
 function pos(e){const r=cv.getBoundingClientRect();
  return{x:(e.clientX-r.left)*430/r.width,y:(e.clientY-r.top)*844/r.height};}
-cv.addEventListener('pointerdown',e=>{const p=pos(e);drag={sx:p.x,sy:p.y,x:p.x,y:p.y};
+cv.addEventListener('pointerdown',e=>{if(drag)return;const p=pos(e);
+ drag={id:e.pointerId,sx:p.x,sy:p.y,x:p.x,y:p.y};
+ try{cv.setPointerCapture(e.pointerId);}catch(err){}
  if(G&&!G.paused&&!G.over&&Math.hypot(p.x-215,p.y-430)<95)pokeHero();});
-cv.addEventListener('pointermove',e=>{if(drag){const p=pos(e);drag.x=p.x;drag.y=p.y;}});
-addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){const p=pos(e);drag.x=p.x;drag.y=p.y;}});
+for(const ev of['pointerup','pointercancel'])
+ addEventListener(ev,e=>{if(drag&&e.pointerId===drag.id)drag=null;});
+addEventListener('blur',()=>{drag=null;keys={};});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){drag=null;keys={};}});
+addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 // screenshot/demo hooks: ?screen=select|battle|boss|dialog
@@ -2052,6 +2084,29 @@ if(q.get('test')==='1'){
    G.ultFx.parts.length>20);
   let ultSteps=0;for(let i=0;i<40&&G.ultFx;i++){update(1/30);ultSteps++;}
   ok('ult fx ends ~0.8s',!G.ultFx&&ultSteps<=6);
+  ok('no page zoom guards',getComputedStyle($('ultBtn')).touchAction==='none'&&
+   getComputedStyle(document.body).touchAction==='none'&&
+   getComputedStyle($('shopList')).touchAction==='pan-y');
+  {ctx.setTransform(3,0,0,3,50,50);ctx.globalAlpha=.3;draw();
+   const m=ctx.getTransform();
+   ok('draw resets transform',m.a===1&&m.d===1&&m.e===0&&m.f===0&&ctx.globalAlpha===1);}
+  ok('save validation',Array.isArray(collection)&&new Set(collection).size===collection.length&&
+   collection.every(id=>AI.includes(id))&&Number.isFinite(wallet.coins)&&wallet.coins>=0&&
+   SHOP.every(it=>shopLv(it.id)>=0&&shopLv(it.id)<=it.max));
+  {buyLockT=-1e9;const keepCoins=wallet.coins;wallet.coins=100000;const lv0=shopLv('hp');
+   const b1=buyItem('hp'),b2=buyItem('hp');
+   ok('shop double-tap guard',b1===true&&b2===false&&shopLv('hp')===lv0+1);
+   wallet.coins=keepCoins;wallet.shop.hp=lv0;saveWallet();refreshWalletUI();}
+  {startGame();G.enemies=[];G.boss=null;G.bossAt=[];
+   const e={x:G.px+60,y:G.py,hp:10000,maxhp:10000,r:27,ghost:true,sp:0,wob:0};
+   G.enemies=[e];G.heroCd=99;G.catCd=99;G.shots=[{x:e.x,y:e.y,vx:0,vy:0,dmg:10,r:8,life:1,pierce:99,color:'#fff',text:''}];
+   for(let i=0;i<10;i++)update(1/60);
+   ok('pierce hits once',e.hp===9990);}
+  {startGame();G.enemies=[];G.bossAt=[];G.chests=[{x:G.px+400,y:G.py,wob:0,life:.01}];
+   G.stars=[{x:G.px+400,y:G.py,life:.01}];G.prompts=[{x:G.px+400,y:G.py,wob:0,life:.01}];
+   update(.1);
+   ok('pickups expire',G.chests.length===0&&G.stars.length===0&&G.prompts.length===0);}
+  ok('no duplicate ids',document.querySelectorAll('#walletBar,#hpbar').length<=1);
   const ultNames={tuanzi:'辟谣卡片风暴',deepseek:'鲸尾海啸',claude:'琥珀审判',
    gpt:'白龙陨星',gemini:'双子星芒',grok:'旋风战斧',qwen:'折扇旋风',doubao:'工牌暴雨'};
   const ultKinds={tuanzi:'cards',deepseek:'bubbles',claude:'pillars',gpt:'meteor',
