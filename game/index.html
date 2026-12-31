@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>团子收服AI娘</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#05060a;color:#fff;font-family:"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+#wrap{position:relative;width:min(100vw,430px);height:min(100dvh,844px);margin:0 auto;background:#070812;overflow:hidden}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:28px 20px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(600px 400px at 50% 0%,#2a2350 0%,#070812 60%);z-index:5}
+.hidden{display:none!important}
+h1{font-size:42px;margin:14px 0 4px;color:#ffd400;text-shadow:0 3px 0 #7a4d00;letter-spacing:2px}
+.sub{color:#b9bce0;font-size:14px;text-align:center;line-height:1.6}
+.btn{background:linear-gradient(#ffe45c,#ffb800);color:#231a00;border:0;border-radius:16px;font-size:22px;font-weight:800;padding:15px 44px;margin-top:18px;box-shadow:0 5px 0 #9a6a00;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #9a6a00}
+.btn2{background:#1b1e33;color:#fff;border:1px solid #3a3f66;border-radius:14px;font-size:16px;padding:11px 30px;margin-top:12px;cursor:pointer}
+#heroRow{display:flex;align-items:flex-end;gap:6px;margin-top:16px}
+#heroRow canvas{image-rendering:pixelated}
+#hud{position:absolute;top:0;left:0;right:0;padding:10px 12px 10px 112px;z-index:3;pointer-events:none;font-weight:700;text-shadow:0 1px 2px #000}
+#hud .row{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+#hpbar,#xpbar{height:9px;background:#22253f;border-radius:5px;overflow:hidden;margin-top:6px}
+#hpfill{height:100%;background:linear-gradient(90deg,#ff5c7a,#ffb3c1);width:100%}
+#xpbar{height:6px}#xpfill{height:100%;background:#ffd400;width:0}
+#bossbar{margin-top:6px}#bossfill{height:100%;background:#c44dff;width:100%}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,88px);justify-content:center;gap:10px;width:100%;margin-top:16px}
+.card{background:#14172c;border:2px solid #2c3054;border-radius:14px;padding:8px 2px 6px;text-align:center;cursor:pointer;position:relative}
+.card canvas{image-rendering:pixelated}
+.card .nm{font-size:12px;font-weight:700;margin-top:2px}
+.card.sel{border-color:#ffd400;background:#262040}
+#quote{min-height:52px;margin-top:14px;background:#14172c;border:1px solid #2c3054;border-radius:14px;padding:10px 14px;width:100%;font-size:15px;line-height:1.5}
+#quote b{color:#ffd400}
+#dialog{justify-content:flex-end;background:rgba(4,5,12,.55)}
+#dlgBox{width:100%;background:#10132a;border:2px solid #ffd400;border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center}
+#dlgBox canvas{image-rendering:pixelated;flex:none}
+#dlgName{color:#ffd400;font-weight:900;font-size:19px}
+#dlgText{font-size:18px;line-height:1.55;margin-top:5px}
+#dlgTip{color:#9aa0c8;font-size:12px;margin-top:8px}
+#dlgSkip{position:absolute;top:14px;right:14px;background:rgba(16,19,42,.85);color:#c9cdf2;border:1px solid #3a3f66;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+#choices{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:22px}
+.choice{background:#171b36;border:2px solid #343a68;color:#fff;border-radius:16px;padding:16px;font-size:18px;font-weight:700;cursor:pointer;text-align:left}
+.choice small{display:block;color:#aab0d8;font-weight:400;font-size:13px;margin-top:4px}
+#resultStats{font-size:17px;line-height:1.9;text-align:center;margin-top:10px}
+#toast{position:absolute;top:86px;left:0;right:0;text-align:center;z-index:4;font-weight:900;font-size:19px;color:#ffd400;text-shadow:0 2px 4px #000;pointer-events:none}
+.foot{margin-top:auto;color:#777da6;font-size:12px;text-align:center}
+#combo{position:absolute;top:172px;left:0;right:0;text-align:center;z-index:3;pointer-events:none;font-weight:900;color:#ffd400;text-shadow:0 3px 0 #7a4d00,0 2px 8px #000}
+#comboNum{font-size:44px;line-height:1}#comboSub{font-size:13px;color:#fff}
+#muteBtn{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:9;width:44px;height:44px;border-radius:50%;border:2px solid #3a3f66;background:rgba(20,23,44,.88);font-size:20px;cursor:pointer}
+#settingsBtn{position:absolute;left:62px;top:calc(10px + env(safe-area-inset-top));z-index:9;width:44px;height:44px;border-radius:50%;border:2px solid #3a3f66;background:rgba(20,23,44,.88);font-size:20px;cursor:pointer}
+#settings{z-index:8;justify-content:center;background:rgba(7,8,18,.94)}
+.setBox{width:100%;max-width:340px;background:#10132a;border:2px solid #343a68;border-radius:20px;padding:22px 20px}
+.setRow{margin-top:20px;text-align:left}
+.setRow .lab{display:flex;justify-content:space-between;font-size:17px;font-weight:800}
+.setRow .lab b{color:#ffd400}
+.setRow input[type=range]{width:100%;height:34px;accent-color:#ffd400;cursor:pointer}
+.setRow .hint{color:#9aa0c8;font-size:12px;margin-top:2px}
+#vibeToggle{width:100%;margin-top:6px;background:#171b36;border:2px solid #343a68;color:#fff;border-radius:14px;font-size:17px;font-weight:800;padding:13px;cursor:pointer}
+#vibeToggle.on{border-color:#ffd400;color:#ffd400}
+#ultBtn{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;width:76px;height:76px;border-radius:50%;border:3px solid #ffd400;background:radial-gradient(circle at 35% 30%,#fff3a6,#ffb800);color:#231a00;font-weight:900;font-size:14px;box-shadow:0 0 22px #ffb80088;cursor:pointer}
+#ultBtn:disabled{filter:grayscale(1);opacity:.45;box-shadow:none}
+#lowhp{position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 90px 34px rgba(255,30,60,.75);display:none}
+#lowhp div{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:34px;font-weight:900;color:#fff;text-shadow:0 3px 0 #a00}
+.choice.rare{border-color:#ffd400;background:linear-gradient(135deg,#3a2c00,#171b36);box-shadow:0 0 18px #ffd40055}
+.mech{margin-top:14px;color:#9aa0c8;font-size:12px;line-height:1.7;text-align:center;max-width:360px}
+#dexStart{margin-top:12px;background:#14172c;border:1px solid #2c3054;border-radius:12px;padding:8px 14px;font-size:14px}
+#dexStart b{color:#ffd400}
+#walletBar{margin-top:10px;display:flex;gap:10px;align-items:center}
+.coinPill{background:#14172c;border:1px solid #ffd400;border-radius:99px;padding:7px 16px;font-weight:900;color:#ffd400;font-size:16px}
+.shopBtn{background:linear-gradient(#ffe45c,#ffb800);color:#231a00;border:0;border-radius:99px;font-size:16px;font-weight:900;padding:9px 20px;box-shadow:0 4px 0 #9a6a00;cursor:pointer}
+.shopBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #9a6a00}
+#shop{padding-top:20px}
+#shopList{width:100%;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-top:14px;padding-bottom:6px}
+.shopItem{display:flex;align-items:center;gap:12px;background:#14172c;border:2px solid #2c3054;border-radius:16px;padding:12px 14px;text-align:left}
+.shopItem .ico{font-size:30px;width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:#1e2242;border-radius:12px}
+.shopItem .info{flex:1;min-width:0}
+.shopItem .nm{font-size:16px;font-weight:900}
+.shopItem .ds{font-size:12px;color:#aab0d8;margin-top:2px;line-height:1.45}
+.dots{margin-top:5px;display:flex;gap:4px}
+.dots i{width:16px;height:7px;border-radius:4px;background:#2c3054;display:block}
+.dots i.on{background:#ffd400;box-shadow:0 0 6px #ffd40088}
+.buyBtn{flex:none;background:linear-gradient(#ffe45c,#ffb800);color:#231a00;border:0;border-radius:12px;font-size:15px;font-weight:900;padding:11px 13px;box-shadow:0 4px 0 #9a6a00;cursor:pointer;min-width:84px}
+.buyBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #9a6a00}
+.buyBtn:disabled{background:#262a45;color:#777da6;box-shadow:none;cursor:default;transform:none}
+.buyBtn.max{background:#1d3a2e;color:#7ee9c2;box-shadow:none}
+#ultWarn{position:absolute;top:27%;left:0;right:0;z-index:6;pointer-events:none;text-align:center;padding:14px 10px;background:repeating-linear-gradient(45deg,rgba(180,0,30,.92) 0 26px,rgba(90,0,18,.92) 26px 52px);border-top:3px solid #ffd400;border-bottom:3px solid #ffd400;box-shadow:0 8px 30px rgba(0,0,0,.6);animation:ultPulse .45s infinite alternate}
+@keyframes ultPulse{from{transform:scale(1)}to{transform:scale(1.025)}}
+#ultWarnTitle{font-size:25px;font-weight:900;color:#fff;text-shadow:0 3px 0 #600,0 2px 10px #000;letter-spacing:2px}
+#eggFx{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+@keyframes eggSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.egg-spin{animation:eggSpin .8s ease-in-out}
+#finalBtn.locked{background:linear-gradient(#4a4e66,#2c3050);box-shadow:0 5px 0 #171a2e;color:#aab0d8;font-size:16px}
+#finalBtn{background:linear-gradient(#c44dff,#7a1fd0);color:#fff;border:0;border-radius:16px;font-size:20px;font-weight:900;padding:14px 36px;margin-top:14px;box-shadow:0 5px 0 #4a0f80;cursor:pointer}
+#ultWarnText{font-size:17px;font-weight:800;color:#ffd400;text-shadow:0 2px 4px #000;margin-top:4px}
+</style></head><body>
+<div id="wrap">
+<canvas id="game" width="430" height="844"></canvas>
+<div id="hud" class="hidden">
+ <div class="row"><span id="time">0:00 / 3:00</span><span id="score">得分 0</span><span id="dex">已收服 2 位</span></div><div class="row" style="font-size:13px;margin-top:2px"><span id="coins">🪙 0</span><span id="grad">得分×1.0</span><span id="lvl">Lv.1</span></div>
+ <div id="ctxLabel" style="font-size:11px;margin-top:4px;color:#9fd0ff">🧠 上下文窗口 128K/128K</div><div id="hpbar" style="margin-top:2px"><div id="hpfill"></div></div><div id="xpbar"><div id="xpfill"></div></div>
+ <div id="bossbar" class="hidden"><div class="row" style="font-size:13px"><span id="bossName"></span><span>BOSS</span></div><div id="hpbar" style="margin-top:2px"><div id="bossfill"></div></div></div>
+</div>
+<button id="muteBtn" title="声音总开关">🔊</button><button id="settingsBtn" title="设置">⚙️</button><div id="toast"></div><div id="combo" class="hidden"><div id="comboNum">0连击</div><div id="comboSub"></div></div>
+<button id="ultBtn" class="hidden" disabled>大招<br>0%</button><div id="lowhp"><div>就差一点！</div></div><canvas id="eggFx" width="430" height="844"></canvas>
+<div id="ultWarn" class="hidden"><div id="ultWarnTitle">⚠️ 大招警告 ⚠️</div><div id="ultWarnText"></div></div>
+
+<div id="start" class="panel">
+ <div style="color:#7ee9c2;font-size:13px;border:1px solid #24584c;border-radius:99px;padding:4px 14px">Q版像素幸存者 · 本地预览</div>
+ <h1>团子收服AI娘</h1>
+ <div class="sub">拖动躲开幻觉与假新闻，橘猫自动发卡打怪<br>每60秒收服一位AI娘，撑满3分钟胜利！</div>
+ <div id="heroRow"></div>
+ <div id="dexStart">已收服 <b id="dexStartNum">2</b> 位</div>
+ <div id="walletBar"><span class="coinPill">🪙 <span id="walletCoins">0</span></span><button class="shopBtn" id="shopBtnStart">🛒 Token商店</button></div>
+ <button class="btn" id="toSelect">选人物</button>
+ <button class="btn2" id="quickStart">团子直接开打</button>
+ <button class="btn2" id="settingsBtnStart">⚙️ 设置</button>
+ <button id="finalBtn" class="locked">🔒 最终战 · 全部收服后开启</button>
+ <div class="mech">连击倍增 · 随机开源权重 · 限时金色怪 · 收服后落袋还是翻倍冒险<br>Boss残血会放大招，找安全区躲 · 大招满了点右下角，全屏演出</div><div class="foot">支持触摸拖动 / 鼠标 / WASD · 本地预览未发布</div>
+</div>
+
+<div id="select" class="panel hidden">
+ <h1 style="font-size:32px">选主角</h1>
+ <div class="sub">橘猫始终跟随发卡</div>
+ <div id="grid"></div>
+ <div id="quote"></div>
+ <button class="btn" id="startBtn">开始游戏</button>
+</div>
+
+<div id="dialog" class="panel hidden">
+ <button id="dlgSkip">跳过 ⏩</button>
+ <div id="dlgBox"><canvas id="dlgImg" width="120" height="150"></canvas>
+ <div><div id="dlgName"></div><div id="dlgText"></div><div id="dlgTip">点一下继续</div></div></div>
+</div>
+
+<div id="levelup" class="panel hidden" style="justify-content:center;background:rgba(7,8,18,.88)">
+ <h1 style="font-size:34px">升级！三选一</h1><div id="choices"></div>
+</div>
+
+<div id="gamble" class="panel hidden" style="justify-content:center;background:rgba(7,8,18,.9)">
+ <h1 style="font-size:34px">见好就收？</h1>
+ <div class="sub" id="gambleText"></div>
+ <div id="choices2" style="display:flex;flex-direction:column;gap:12px;width:100%;margin-top:22px">
+ <button class="choice" id="bankBtn">💰 落袋为安<small>锁定当前得分和Token，立刻结算</small></button>
+ <button class="choice rare" id="riskBtn">🔥 继续冒险 · 奖励翻倍<small>之后得分Token×2，但死了奖励减半</small></button></div>
+</div>
+<div id="result" class="panel hidden" style="justify-content:center">
+ <h1 id="resTitle">胜利！</h1><div id="resHero"></div><div id="resultStats"></div>
+ <button class="btn" id="againBtn">再来一局</button>
+ <div id="walletBar"><span class="coinPill">🪙 <span id="walletCoins2">0</span></span><button class="shopBtn" id="shopBtnResult">🛒 Token商店</button></div>
+ <button class="btn2" id="backBtn">回选人页</button>
+ <button class="btn2" id="settingsBtnResult">⚙️ 设置</button>
+</div>
+
+<div id="shop" class="panel hidden">
+ <h1 style="font-size:34px">🛒 Token商店</h1>
+ <div class="sub">局外永久强化，买了下一局立刻生效<br>Token靠打怪、开源权重、金色怪和收服赚</div>
+ <div class="coinPill" style="margin-top:12px;font-size:19px">🪙 <span id="shopCoins">0</span></div>
+ <div id="shopList"></div>
+ <button class="btn" id="shopBack" style="margin-top:14px">回去</button>
+</div>
+<div id="settings" class="panel hidden">
+ <div class="setBox">
+  <h1 style="font-size:30px;margin:0;text-align:center">⚙️ 设置</h1>
+  <div class="setRow"><div class="lab"><span>🎵 音乐音量</span><b id="musicVal">100%</b></div>
+   <input type="range" id="musicSlider" min="0" max="100" step="1" value="100"></div>
+  <div class="setRow"><div class="lab"><span>🔔 音效音量</span><b id="sfxVal">100%</b></div>
+   <input type="range" id="sfxSlider" min="0" max="100" step="1" value="100"></div>
+  <div class="setRow"><div class="lab"><span>📳 手机震动</span></div>
+   <button id="vibeToggle" class="on">震动：开</button>
+   <div class="hint">受伤、Boss出场、大招警告、收服时手机会震（需设备支持）</div></div>
+  <button class="btn" id="settingsClose" style="width:100%;padding:13px 0">完成</button>
+ </div>
+</div>
+</div>
+<script>
+const SPRITES={"tuanzi": {"w": 56, "h": 70, "palette": ["#ffecbf", "#fee6b7", "#fee5b6", "#fee4b5", "#fee3b5", "#fee3b3", "#fce3b5", "#fee1b3", "#fee1b1", "#fee0af", "#fddfb0", "#fedeae", "#fdddad", "#fedca9", "#fcddad", "#fddba9", "#fdd9a8", "#fcd9a6", "#fed8a3", "#fed59f", "#fbd29d", "#fecc98", "#fbca93", "#f8cb93", "#f7c287", "#f4bf86", "#ebc085", "#f2b77e", "#ebb47c", "#ecb179", "#ecac79", "#e2aa73", "#dda26c", "#d69e69", "#c89c68", "#ca9260", "#bc8a5d", "#9d8362", "#998466", "#988568", "#978568", "#96856a", "#95856a", "#94866b", "#94866a", "#9c8261", "#9c7d5b", "#997854", "#977653", "#b17355", "#a1734d", "#96714e", "#92704d", "#926e4b", "#876c48", "#8c6947", "#7d5b3c", "#665831", "#6c4833", "#4e3c2b", "#491b15", "#090b14", "#000000"], "rows": ["........................saanaans", "....................oaaZQKHHKHOVVYoe", ".................soXMDDDB721104DIIPXao", "................aQ504401B4029B4AB9BGLOXv", "...............ZL0661B008859DB3479BEKIGQo", ".............dYDBC792AF8AC75547BB8BFHJIJPnj", "............wVJE671383II9899585ABA5HCDIKKMs", "...........hVIFC619JOSXXWXXXXVNH9BA8FD4BKNSs", "...........oI727DJVZaYVQPNKKQXZZXQ959CKFGNMXw", "..........wO962BSaZQI510000113DQVXWN9BGDNOPOal", "..........nJD4JTaQ911111111121211DSZRBAINMOPSs", ".........sN9AHTWI134111111122335451NXVDCCHMORam", ".........ZJHDSZH14211133222232234583KZQ5DIIMRTs", "........iXD9OZN2321233321123333545552KZKBIKPPVn", "........iV2DZV5511111332111133585255E5WZICJMRSXw", "........aN2NaH531661133331112359888999KZN94CRPSs", "........X5BXW975100212332112358001A8BCDWWHFDJPTa", "........Y8IZS5E1Qxa061332523590axY0EBDDOZNHIKORZ", ".......wQ1NXN9BHyyxV0633333350YxvzQ9FFDKZRIKNPPZw", ".......sSJSZKFDV!xys0A754235A0vzv!n9IHFJZXIKOPRVs", ".......sSLTZLKLSz!!Y0647457381a!!!XLKHGKXTJGNPPTn", ".......nN7SZLLOOnxsHC61011058BIsxsOOLJIJZQKKFNTTa", ".......nPGSZLLPUPMLKB1KaHNsH3AKLORRPMKHKZSGKKOSSaq", ".......ZRKRaOLPRURMJA5AassY185IORUUROLINaQ8FOTRUXs", ".......aSHKaSLMOPOLF8550100558GLPRROMKIVXDJBNTVVXs", ".......oPKKVZLLLKKG8755555853BGILLMMLKMZQDJKKPSVaw", ".......nOOKNZWJFDCA88555555889DDFGHIJLaWDFINOPSWnr", ".......nPOKDNaXMDBBBB898889BB9BBDFDJMZZJFKNPSSTVYw", ".......sTOIFGNZaSI9B59B9ABEC9989DJNWaVIIIKLPUTSTXs", "......laVN7DBFKPXXWTPJIDDDDDIJNSWVWZRJJJKKOORTVVWo", "......sUOKDJIG75FQXXXZZXWWVXZZXXXSOJIHNKKKNORSTYWZt", "......nPOOCKM44GH8IIKSWVTUVVVQPKDDJHFBFIJMNNOPPVZZs", "......ZPRMOKHIK6CBEFCDNOMMKIILIFEA48ABADJJKKNPPRVXn", ".....bXOHENMKKKJC8ABFCBKLHFBHHFCCBCCCEHKICFAIPRPSXnr", ".....sTK8NONJCBBFB875JHCGFDIJCFHDHA8DIGFFIDK9KPRSWWs", ".....VJJNTSKFAC8BDC8AIC7CHEBKJFKCFJIDHBF9IFAA7JMRTVZw", "....aI6KSWNFBAA11FE4A4A8ACBA5CHIFBGJFAFGFBB874FKKOTXw", "...iQ2GLWYJCCAA4177801A7645555999C9AAFHHHABC8886AKRTa", "...oMCGMXTMFFFB85471142034858889BA88BGILMFHDC781ANTRWw", "..sL4GHMaSKGMJ977BA0DA4B17758789BAA47GINXNNHB14GCLPRVn", "..oB1FLXZRJHCAAAA7ACC744355577ABB8871CKSnSICID7BIKMPSZw", "..VJHJMZWONCAAAA42114794558958B999B5AILPZZKFHF8CEIOPRVw", ".wVJKLOZVLOKJ6AC01001A1478877A97AFFAFGILZnONAAECBFMOPRo", ".nNKKJPZVKNMKA7A6A61422789A75888ADBCBDFLXnTNBBCEDBHRORZs", ".ZLFIKPnVJHN74307CCA42885A877559ACEEDGFKVsXBGC7CFDDORRZs", ".aDHFLSoVOKKG0AA4CDA7614774AA777BFFFGDLLVoZNEAC9DIHIORa", "sV9CGMWoTPNGKCJKC8HG7A47A7BCE9BD7HJFGCNOVnnSD1ACAFHGJRWs", "aMFFDOXaROMDHAKJIB4A4A95BCFEAHFEA9FBCCGORZoTJC4BB1BGJRWo", "nODAEOXaRPJINHCBDGC4A749A78EEFEACCCCCDDNRZoWLACD704HORWo", "nPH7KOXnRPEKKKH17DFBE60A7577BBBCBDCDDDINTXoXIGCBC76KORVo", "nOKLOOZsWPNIKNFBBAAAC76ABBA7BAAFCGJGKHNORToZJIFCCCFLORXw", "wXPPNRZsZPRKJNLGEFCBDBA9C9BB99AJM8IONKLOTTnsPFIHCDIORRnp", ".sVTSUXsaSRRGFMJBBFGABACCCCA47CFNKKNJNOPVWnwTKGIJJJOTTo", ".woWUVXssTSRPFIPK7GMFBCCEBDFAINKIMOMMLOSWXZsoRMNNNOPRWw", "...sonsqxXRSSKBNONKLKCFEHDBFFJKKJKMMKMRRTXWnwnRROORUZw", "........pZUVTSMMOOOOMJCHOIHK9FCIKGMMNRUUVUTZnwnWVTWaw", ".........sWUSTVTROMRRONMMMOMDDHLJOORTTWVTVXWZowwsssl", ".........waVVVSRVTRSRPPOPROOOMOMMMORRVWTVXXXZaor", "..........saXVVTVVTSRPMPPPPPRPPROOPRTZVWYZXXZZs", "..........waXUWWWVTSTRPRPOPRRRPORRTTTTTVWWWZZou", "..........wXRTVXZaVTVSRTTTTTUTRRTVVTRNPTUVXXaw", "...........sVRMNVZZZZXVUVUUVUVUZXTTRPJNPRUWXs", "...........knOOONRVWaoosooonnonXRRROLKMRRTVaw", "...........jZPNKJNRTVZoow....waWTRNHFHIOTUWaw", "...........wVMI41DKSSVaow....wZUTIAA29GKPWXnt", "...........wXKE440FRTWZs.....laOK6111DGNSWZw", "............sWMJKDKRXWs.......vXPIDD7NMPWWo", ".............goaaaaasp.........woXTRRTXoow", ".................................cwsswf", ""], "src_box": [55, 82, 448, 575]}, "cat": {"w": 56, "h": 65, "palette": ["#ffe78e", "#fedc95", "#fbd88f", "#fecd70", "#fbbe59", "#f6bd62", "#feb33f", "#fea929", "#fea519", "#fba728", "#d3b35f", "#fea314", "#fb9d21", "#fe9c11", "#fb941b", "#f59f3c", "#f5881d", "#ee9220", "#e6861a", "#9a865a", "#9d7f45", "#ed791a", "#dd7610", "#dc6c0d", "#c67726", "#c9630c", "#df5f1c", "#c25b0a", "#bd520b", "#a84a09", "#bd390e", "#e41c08", "#9d6f27", "#9d6919", "#9d6610", "#9d650c", "#9d610b", "#9b763a", "#9c6819", "#986325", "#9c6114", "#6b6b1f", "#a75d1c", "#9c5c11", "#945b14", "#985412", "#8b4b0c", "#7b4a18", "#814713", "#8b3a0a", "#813f07", "#734013", "#773808", "#6e2d09", "#9b1006", "#750402", "#662309", "#54240b", "#550101", "#3c0803", "#382b0e", "#3a160a", "#160806", "#000100"], "rows": ["......aaa............................aaa", ".....iIHRa..........................ZSLGj", "....jTLGDNPZ.....................YYTMDPPLj", "....iQQTMDDMT...................YqNDBPTQGnj", "....dNLQSIDBDS.................YTE8DPTQQGgh", "....dHLFQTDDDDSX..............YP8BERUFFLGgh", "....dHFFFgSBBBDRZ............YIDDBPUQFF5Ege", "....dHF5FQUN67DBSYYjTTaaTaaaSEBDBNUQL555Ege", "....dHF55LQTH7IIMRSRLNRPDPTRNDB8MnQQF535COe", "....dHF55FQTPBMI8PRIGPPDDPPEDD88SnQFF535COd", "....dHF5FFQTTGB8HPNDMPNDMSNDDBDNUQQFF325HOd", "....dIL5F5gTI8B8NPDDMPG8NRG8BBDBMSQQF535FOd", "....dIL5FgTDB888NNBDNNBDPM888BDD7OnQL525Fgd", "....hLQ3ORD88888MN77NM8IPE888BBDBDMnQF25Fgd", "....hNL5gP888BD7HNBDND8NM88E8B98BBDRUO25Fgd", ".....KEPMB888HND8MDDM8ENI8GND8998BBDRQ5FRb", ".....bINI88845ME7GD888LG88NM34CC8DBDDPOFRb", ".....YSI88863158788888B888D4136888BDDNSLT", ".....YnI78932116B88888888D60004797EDDDLSd", ".....YN8960OOO2168888888B60AOA326DD88DGNa", ".....YMB60O!!!m14B87777890A!!!m536889DDLT", ".....WRE3A!fyfyf3987777842!yyyyzA6878DDISj", ".....TRMOyfy!11#A68777743f!1fyffvI8DDDMRTm", ".....WR6Oyfy!yy!A48777722yyfyyAf!MDRPPRSTj", "....XRH6PfAy!!!yA46667702yf#!yfffIDMIMEMTj", "....XN77I1Af!!fyA23323412yf!!fff19BB8DEGRj.........XXXc", "urnlvnSE51AfffffA11111212yffffOA267CMNTTnro......XSIECPc", ".vTnSOOF642Afff211FFF11112ffOf2166CNRPORSPno....YR8799EP", "...iTNFFFF452321113O5111112A33367ENFFH7STh.....YRNPM8BMS", "...mHGHHC6533311210F1111111134366CIGIPNNTh....ePEENSNDPc", ".viicPH442232211F5Ong33F21112312234469MEgh....RDC8ENTYY", ".....P9444211111AOsUUURA11111125644446Pnhhp...eHCDGMa", "...ocbnH5111111112OFFQ311111112234MNMNnW....ZZTTRMRYh", "..vr..bOA23211111125FF2111111112346HMbb.....ZTINTSX", ".......JgHF3112211111111122233354FIOg.......ZSBEPR", ".........mgF5OOO332222223355444FFFgb........ZRB77S", "..........JmgutrmF444454OgmmgFHRmuud........ZTI77SX", "............bVQVsugOOOOmtsUUsruvutwvo........XTNNSW", "...........psVQQVVtzzxxsVVVQVwsUstwnnj........WSPSW", "...........ptVVVVVtUQVsVVVVVVtsstwTPSa........WH6MW", "..........pvwVVVVstVQVtssVVVsxtrgNMLGRa......hqE7EPZ", "..........dgwVVVVVwwstwsVVVVsvOIFCIGDSna.....hrNEBMZ", "..........ggwVVVswxxvvxwsVVVsuFF9CEDMTRTa.....XnTILZ", ".........KTFmtstwstvFgwswtstwg339CDITSDMa.....XTTSnZ", ".........KT3AmuwsVsg3AnVstxvg326BDGPSGDNTk...XTCISnj", ".........KT60AUVVVsF35TVUVVg4229DDNRNDDRTna..XR78NTj", ".........KnG4msUVVr523nVQUtm2498DGLD8DMTPPuj.XTIBGTj", ".........WrLCIOqswg211gssrgA4D888DDB8ISRDNr!jSTSMPY", "..........bI7733gmO1115gg5437888DDB8GPPHDNTzqGPTTZ", "..........XS9C9333211123226C778BBEEDNIE8GPPvrLMSqk", ".........hvvPNCE611131113FD8799BDRPEEBBDPSRnzSNTk", ".........hnvNE9DH4123112CD8878BDMnPEBBDRTPNT!nqk", ".........MErRE88MN55533FI888DNPRnnM97DNRIDGnjoo", ".........PNruSMDDNO5544TP88DMRNNnnD77LMCBDMT", ".........hRTuPPPMMTgOFOnN8DNPMDRnRD8DB7DDMPa", ".........kMRqE8IIENrvOmnH7DGC7DnuGBDNM8GNRTa", ".........knPnTE788MTznrnC7788CMnrDBDIMMRSRTk", "..........bPnnNPPNNTzTrTDDNMNNTvTPPGBDMNMPro", "..........KgvnEIMGLTzTqRDDNNLMnvTNMNPRPNNSk", ".........Kg5mn8977ITzrqO7C79DInvTF4FIMPSTnk", ".........O3Agg35549TJJvO33446MJKF33234HRno", ".........O5gg222222F..A222235O..IF32239Pm", ".........KmJf351123F..F201221A..mO5456gK", "............mPF354Mm..gF31335m...gOgOO", "..............gOJgJ....gOAggg"], "src_box": [505, 222, 804, 569]}, "deepseek": {"w": 56, "h": 60, "palette": ["#fef6e8", "#faeada", "#f9ddc3", "#f0cfba", "#f0b695", "#d4baba", "#96b9cc", "#b3959a", "#8b877f", "#8e857c", "#81768f", "#768ec7", "#3874cf", "#a7726c", "#95715c", "#837373", "#5c6cb0", "#5d737e", "#6f5c5f", "#5a588a", "#3c58bf", "#49587b", "#216fcb", "#1d58ab", "#195499", "#324fba", "#264f8d", "#2f4ab4", "#7c433c", "#5c4249", "#504959", "#4a3b44", "#3c488f", "#47456c", "#3d4875", "#3b2d2e", "#2e48a5", "#31479b", "#2d47a7", "#234797", "#2c3e90", "#134997", "#1c3e93", "#22378c", "#163685", "#1c2e7b", "#2f2730", "#182761", "#102b75", "#101e55", "#0c2663", "#081d56", "#30181d", "#1e171c", "#071645", "#111123", "#060e2c", "#000628", "#03040c", "#000100", "#000000"], "rows": ["................121", "...............6B6066", "............757BCMB6655B", "............105B1BC62000J88", ".........A12532166B6131320B8F", ".........7225556BBBB5325215lP8", "........A155AWWRaaaKKWA53555JaF", "........A57JRKGWaKKJKKaW75505ePU", ".......A57jRKaaaPKPahaKPjA355jaRl", "........7JPKeRPKKKaKKhGGKl755AhRh", "........FeGGRKaKKKPKGKaGKRl755jaaH", ".......haPKWBKGGPKRKGGKWKPeT7JmgaH", ".......eaPeaGaG6BGGKKGKhRPaWBdsG6iH", "......hhaPePRhRKGKaRKPKhaPa6CBGGMgH", "......hjRRePRjRKPKehPaPaePd6CMCNCmH", "......hjRaePJDRKRPJDaKeRhPhG6BNsmoQ", ".....gmjPahgVJgKRRG7hKaahRRmljofpiQ", ".....jumPamW75JgKgG55JggjaRanfNffnO", ".....mwlPalD444WdaJ444DWjaPRliMoMoQ", ".....jvlRgVSkkD4JgADkVZSSdPRnWCpfMQ", ".....jwsaauVJjJ327AAjjllkaPdkeCdsCQ.....e", ".....juwhPs76GB32241GeB5TPPiVVMNssQ....GC", "......mulReD566333326B74APemDDppmsQ....CCL", ".......cljhD442232334444GeijDVplhouj..LNBG", ".......mlipS32333323334Jjhasuojiagvlg.LMCCCG..........N", ".......suhhuS432442223DSlKjuolijPalwd.LMCCCBCL........BQ", "......jtnlPnvuTD4444DSrnPmssppghaRhtnauNCCCCCC...LL.GCCQ", ".....astgnhjusATZSDDSVtaWTuppojahPRlyliiCCCCPCQLCBCCCCNQ", "....dnyjhlmmsT17A7S75TiJ7DAssooadaKatxmmCCCCCPNCCCCCMPMQ", "....lytalgjss75VAVw7DrJ17wZsssomPgPKhxwlmCCCCCCMCCCMKMC", "...gwxehjRnstA7T7TTAqA77ZZrwssophPjPKjysnjCCMPMCMCCCPMQ", "...jvedjPlstrTATTAT7k55AqVZZtssmoaGWRKlwvynMCMNCCCCCCQ", "...hKRlRjsswqATZZZZZZ5AZZVZrwpppmoKGhPKjwxypCCNNCMNQQ", "...KhnagssnZr7VZVZZVk3AwqrqTVsoppopRPhaCjwyiCCNQQQ", "..KluaRpppk5AVkkZZZZr3AykD37AspoppooaKjdKjnCCMQ", ".PjyhPmspouSDZVrqrwwrATtA5DDZoppmpmmoRPmhKdNCNQ", ".dysKhspopuD4Z75557777AJtD43DpmpoonmoiRPljKdKNQ", "dsweaosoouD2DV75321357JqZS424VposoopmodKhoaKiNQ", "hwwRhonlsS4Dq733355575ArrwD224simnmnoojRRomKgib", "jsvKhmmsT34rA1110111337ZZrq423TofoomnmndPjodPb", "hgsaaooS44qT52000012131AqZwS434ZppposinhKeohPb", ".dhdPmk44qZ520100111055JrZkw4224kspongohKapaKb", "..jgPgsDSrZ531000100515rZZZrD424TfmondmeCdeKmb", "...lgPivqZZ51321111355JZVZZqqSDSlfMNnioKCmegb", "....UglVrZZk533233530TrZZZZZrtVATfMfipmCNmifb", ".V..UmA1JrqZkV51771TZZVVqZrrT777WfNiigCNoiii", "WJ..UgWA55VrqkqVqqVrqZkrT5AA15VniNNNggdmidiX", ".eaaa99uA257ATkqqqrZTVT711137JofNfNNfgiiWJX", "..hhl..FF.71035577A301225STAJAGdffNNgdWGJY", ".......UF..8AT757715A77SDSVJBB77AGGJGBBJ", ".........9...SDDSDS..SD444EBBBB777577AI", "..............D44D...S444SrJJABBBAGJJ", "..............EVE.....ETEr...IIIFF", "..............rEE......EZE", "...............ZZ......qZZr", "..............Zqrr.....rqkr", ".............ZZqrr.....rZrrr", "............qTVqq......TZrrr", ".............ZZqr.....kTTk", ".............t.........qqq"], "src_box": [830, 51, 1317, 574]}, "claude": {"w": 56, "h": 64, "palette": ["#fce2c9", "#fedd9f", "#f9d1af", "#f6c7a4", "#f3bf9a", "#eab592", "#f3b38a", "#e0b292", "#eba172", "#dc9f7c", "#e88f57", "#d09979", "#f37d33", "#ca8b69", "#f06e20", "#e76017", "#cb5d27", "#ca6b39", "#c27e59", "#ae6a49", "#9a826c", "#938476", "#997b66", "#95725b", "#8b6e5b", "#9f5e3d", "#8a634c", "#815f4b", "#85573b", "#dc5411", "#cd490d", "#c75219", "#be450f", "#af5629", "#974e20", "#b04413", "#954414", "#ad3c0c", "#a7370a", "#934322", "#8f3c0e", "#c21d09", "#91320a", "#91310c", "#8f330a", "#8e2907", "#7b533e", "#6f422b", "#744126", "#7e3a18", "#8a350c", "#7d2f12", "#512a1a", "#7e2708", "#6b260c", "#681c05", "#511c0a", "#791b04", "#5c1804", "#550f02", "#400f04", "#150911", "#100100", "#000000"], "rows": [".....................PJPSdHX", ".................NJDJB4265249HHK", "................dD44644593330588GU", "...............X677BPPmSPHJJ42628FUN", "..............JDDIPSWdJDWXbTZIB259DWM", "..............B9PX94466667IPpUdI259IHb", ".............DJPJD77JBAA7228IPUcS753HUc", "............PBPD4BcXhrDBdP9243IhZm959AGQ", "...........O7PB9pXEEEbjbTUcB755JJcS448HW", "...........OIIIdbEFZVEbWGTEbJ345SVdB2HHXm", "...........JPDXTETTFFUWFFWGCUJ75BSUd5DHXsY", "...........SXSbCCWEEVTVCEEWVEWSB5SsrPAdyPd", "..........kJIdECVCEZxbTtZCEWEFI8smqyqHmcCE", "..........kJDZCFVCVjcZWhjCCFGEW9PEErPAHxpd", "..........SJJZEVFEWH4344ATCEWEUXdZdypCdwdqY", "..........SJdWFcEEc802206UEFbTTPdzmpyquubduX", "..........lSdUVZEFH222220IFCFbWXHyXszvtmqzuZ", ".........lcsbbbFFWG322222AcEEFVZIS!qmmdmSIGR", ".........hUUbjTFjXHA2222AHJdUFEbdJJJqSzSmdBpWZ", ".........ihWbUFjX43622223348HcbbdB6SJXzJdSmwrWc", "..........orTTbrXqqJ22227sqmPHjWhm9qmpzdUyuv!!h", "..........ottvhwwppv8222JvprxhbWcZsqJyzdZhZvy!c", "..........owyZFxXAfF42223FfFAZWEjHXymqzqTFChxrc", "..........WhxZEjD6TE22220ETE38TUj8AypGqyCFThrvjhh", ".........ZcvtxZWI384232224888HchA8pyVCJuXctwWZrWTc", "........jcxvcTbvX12222222233HFchPsxwrrsrtxcZcWp!uWo", "........rcxjFZrxxJ4204622226pWFryttwrttUTtrTUZVt#xo", ".........bjbUtxwwysJ84346IHtytbFbwhwvcvUTjthbFTsybi", ".........gtjEFWjrxxyyuPPXSuyVGWThyjjrrVEFhttZEUtccY", "........rrbtsZFTrtwumpmqJJXTCETjuwtwrFCETtrvcZrrhbUTZ", ".......hyrcxxwjTrxmJB8XXI6IFWpSyytttVEEUrvECVjxrFCZrWZ", ".......huthwZFZhwp7B568920BcWX9DqxttUFhwtvVCFFWhTGu#zch", ".......iWwrrcbttxJJXPDHHHI9XhUIDSuxwhUsyvrvhFFTZvjy#!cr", "........rhrttvWtvIZEFCHTEpDHUWcbcvuvwcFVhvvwjVUTrZFhve", ".......rtsswctvqvhcTdGdTTdBdthTUZhurvxtWFjthrvVUpscFW", "......jy!xxyjtm7BpsImpdHrJJxwbZD27DsxtthThxhrtWbrrwsW", "......jyytrhwxumB7pPXVPXspxu!d02IDSytvTEUtwtrGZrwjtjZe", "......tjjtwtwmXZpJumHFApqjdz!DJjUWcwxcVvyxtvbGbxwwhcyyj", ".......lvywS95AA9rTcPIJWhSmyzyjVA474SshpZrttwjcbjwjv!#yr", ".......lyymI503BShEWAHUEjwrchxX420554PwZVrxrthVTWrvht#yj", "......ry!J25IBBddXZrsshUsdC8GpJ047359IqyvwxwrhwtVrrtrsht", "......h#!JD339rVHmbcmdUxp9IJZtIA43775BJyjuvwytcbUtwrtr", "......sNuDBB4GWHhGFpBXEFpZGvdGh5559D77Iuxwrvxrhcswwyst", "........d6DIsV8WDIhI3JUXDXEEUTGI7D329JJrywvwwrry!tt#!r", ".........dJpjAEH50P83HJ33IEFCTVhPI422SsVpyyrtyrjyxtysr", ".........NbcEEGB6JD8ADI8IJAF8FcUvPP68dtXGdyuyujjtyytr", "........YTcF8AG89J2036DI6DICF6TWFbvXhcbrWVcxytrwtv", ".......YFcbA8E90JD30649A33IA6C8GTEUjWFUbjGGctuuy!ts", ".......WTVCEE547J84249DH638T84ACbEEUbFETUcXGbr!#!tt", "......YUcC6TB20B728B962I7245E8CCUbAEWcCETWcHXhy!rt", ".....nUbGAED03BJB433245XP452DUA8TWHCFWWEEFUcGZhn", ".....cWUCVI200JIHG928HVAH5233HUFETcTFThWCVUbbGbjo", "....QZcGG730IdI2539A65868XD445DGEEcXETUcVVTUcbVZrk", "....NdJ94507sZ66022030343dc72425HXdXCTTccFTUWjZZvpQ", "...JXJ96307dUA9D9900BIID2ITG4024439BGUTFbVCETcjhpJIQ", "..J48840JDdGV7464477B654A9VEGJ7245344DHUbcGTbWhPB99I", "..4B47BDXJH6PI900559300329IX8FG70I33245BDJXXI9999D9Bd", ".KDPDJdJ9I8BJ8977802D75I9D6XA6CHIII004266577B9757BJJIP", ".JBIIIB59A3I9405003003406438G36AA6II02B224D435IJ7IIBIIDS", "D2995A39A4BJBSBmI7mI7BL30I22II05A228IIXB05XH5BXIIBD99DBS", "D952832842JmmmmmqyqqL...muSJLP954523684IIJ99JI9D949DB9S", ".K9IJ3ID2JKSSRRO.ppO....Lm...LS208302922630276535D59NQ", ".....K..K.......tWj....aEW.....d7BdB02I704I523PJBMN", ".......................ac...........IP.dIX.SJP"], "src_box": [1270, 28, 1751, 578]}, "gpt": {"w": 56, "h": 84, "palette": ["#fffefa", "#fef5eb", "#fdefe4", "#f7ebe3", "#f5e3d9", "#fee5ba", "#ebdfdb", "#f7d4b0", "#e5d5d7", "#d8ccce", "#e8cbbf", "#f7c491", "#d6c5ca", "#cfc0c1", "#cbb7b4", "#e3b48e", "#c1b3c2", "#c0b1b2", "#b4a8b3", "#cda59b", "#dea265", "#baa7af", "#d08e58", "#b2a0a9", "#aba0a9", "#a68c78", "#a29ba2", "#a193a4", "#928996", "#8f857f", "#8c8583", "#8c8581", "#8b8681", "#888785", "#99836d", "#8e8485", "#907e76", "#8a7d8c", "#b67b57", "#997a5a", "#936b59", "#7f778f", "#807778", "#7e7c74", "#7e7170", "#716a7b", "#615f68", "#8f5c4b", "#8c402c", "#5b555d", "#55535c", "#524448", "#3c3b46", "#33282d", "#1d1419", "#0a0d18", "#000a00", "#020202", "#000000"], "rows": ["................SDj.......................6S", "................61b......................63N", "...............91Ij....................h139O", "...............38S......ICDDI.........X819G", "..............N0Cj.....E136Ofk........H09I", "..........N...38RbLf..H08NorwoQ...E..H03Gk..OS", "..........36XS0GS19j.R16Gqwwwrro.L0RX42CkqD30O", "..........h1hD3O6CktjG14Rjhbbkoj.h1Sj49GQD3CR", "..........j9O19GCjjN8G2CI311169GShAD3AD819Rj", "..........eQ88HEff948I9GG9433222GbED69GGSk", "..........TN46HjR986DGIIG888C818OOD7AGRSo", "..........EHE6jO11124GIC2122168IE12LNE448AS", "...ODQ....SICSI313CDD8CCG91121CS21D9INSSbjk.....NDR", "....S96N..SISI118G69829839G31129QEAAGjfj....TIDCCO", ".....SI4CksfH306I328324C228C1044Eh4ESIDGf.h988OSo", ".....QOS68qb321D32832228611881233IhRbCCOIQ4CRSIH", "......AHS8IG1196139222228223D41123jj99RP5CSSIC8", "......E9NSI613C1186122218611491112GjRND4SfICC6E", ".....b689SI2386119301121660119C2226fH63OSD8841D", ".....kSObR882C413G4111118G2223D4231OQ6RRCD93646G", "......UION8636213O4222228R3121892328SbfSOIIIIOSO", ".......IDAC26823CJ4222466JA3123D2361RkIICC833I", ".......E8HC19A49NKE1436GE7FE632D8281DfRG8229W", "......QQjNC29C6OKBJ3383JPBFPI63GG2991HbROE1DW", "........j8D2CEGPPJPG289FKPPPPH8GG28G32IG8LICj", "........H6I29OJB7BBPG2CB77777FNIG24IC24RjLfbDj", ".......b6DR4CecllmFBP96J7KccelcPO22IjD64HSRS29f", ".....oI3CjR8CrsuuusF7JJJFruuvvsmS16IlebIGGNN833CS", "......RIooSG8jrhprrP57B7FrrqphrsL38NcmKkR8GSjIIR", ".........RIR3SlDorpF57775HpppQPlC6CScKBPR66SW", "........h8ISGIc4hllF57775EpelJBM84IlM7KbRD3Db", "........D6fSSCJFFcK7777775KcPBKF3IfKBKeIbR91Gj", ".......O8joIIfSJBB757B57777BBFPCOROcckSGRjI988R", "..........UO8krB7777777777777FKefCGqchISGfrSfjZ.G8S", "..........bDChlcB5577KK777777BMlC8RllPOSG3ovvwrI8C69R", ".........f9OCJcllMB75777557BMmpS38bcmMObf98jqwvrqrO03b", "........SDGoR7ceSkecKBBBBKcmrpfR1IjlFeDjofCCCjvwwwrS96S", ".......HCfGqqEMhSSRjommmmmmmrkjG8fSjNNDfofGSO1IqwvwrG3G", "......G6fbjjrQKSffkpqmmrcceeqrhDSSjf8GRjjIfHOS68qvvvj96j", ".....I6fRRjGqrkSopllkeccMLbfeMllljkfSISkjDfb8SRC3owsNC6I", "....H3SfCfRRStvqrMBePccleSHDKMBBMpkfjbjkOSOjCGIRD3osGC9G", "...b3RbIGfISOSqsmBePMccMME3AKF77BloffkkIRfIfO9ODR83qjCDO", "...9GSNIISGOfGOpKMPAKKAFF36EF7777MpjkjLIfOIRR8IDCR6IfC9R", "..O3fENGRQDHNfSeKP44F401113FKF7B7FlkR9RfNOGOHD9I6HO3RIGf", ".o9IRELCRLGHNNkMcNBMKMF1111LccB77BMkRfbLENGODI6LA8OD8fRo", ".f6RDDDCODIHHRPclIJMcPE2226GcmK7JFKmkOEEHIDNCI6EA4CO3Oj", ".D9O4CDDLARIDhMMmOLKHGGDDEIIemmcKKKMlPDEJLCH4D99924ND9", ".8GE4CLGE4GNLomcmkReePOIIIORbmmKKKKmmqjCEDGE4DC9A43AL8j", "fCO82AHGADSOopJmmpkellhSSSfjptmKKlPNlvtqQ9NA4DG9A214L6f", "fCG8hQDGL..kkO6RopfelPE9HSbjptslhDIDPmvwp9j.A6GC8HL2D9S", "bCD...RCa..Tb69OoplMcPJSORfPltvpG36JcmrvqO...DC9E..L8DQ", "Q9.....I...b84DRomcMePPjRSMepswoD425KMlso.....D9k...NG9j", "GG.....f..jC64DRolpMlcQIQRMlmpurH640Jccmo.....RG.....S6S", "OI.......L4RD6GfeJlcccPQbfkllQktN44HG9HE......fb......9S", "kj......h8FAGRNjPcbeNC9GID7clPRpOEN67FFcJb....k.......b", ".......k8DF53QkRPmNGG446625KmQOjSQ40AhKMcD.......S", "........O172AEhHmMc83996427KmP9SQ423198AE8S......8Oo", ".........b42CEONmKED648324AKMcCOQ4306NkojSS.....o80S.R", "........mleE8jQPcF39943347AFKJSIb21EeprsjR......XN0RI9", "........MBmlQhQPcE4886445F7FKAbDR8OmMKMce......RDS8G6k", ".......dFKmKmbGJcF449438KKKFE1bOLjmMB57Bm.......88GCRkSk", "........lFlMmSS4KKB59647BKKKE0COSqeKc77Km......oj6IIC1I", ".........cmgpDpIPMMB832BBKKKS8OobfkmcBMm.......GbG9G3R", "............SPrclKK7DAFKMMFcmcMMlPIjlcrY.......S0G9IjW", "............LqmKMccJEJKMMMMcKBBBckRGboQIo.....SfG9COQb", "............LpmMMcmlmmmrrmcKFFJPlpRICIGNpCQ.L.6CI4REL", "...........8PpmKBKKMMMmwsmMNGNJMhjbO88GRG3kQ3S6D6CG", "...........EkjpK77BFKMmvvoQGDQPleePSI889IIR98D866ID", "...........hjfpMB777BcvvvrePKKJIPpJJQI8849C9D828NHk", "..........JmhSqmB77FBMsvwvM575KNPmPJFJLG963866DLEe", "..........BcnkdrKBBKBKrwvvmB7BBeMcpJJFFJLIIGERJEP", "..........7c...YMKKB7BmvvwsMBBBBBKmPJJFFFJJJJFJP", "..........JE....M7B77BmwvvwmBB777BmpPFFJJFBFJJe", "..........eP...PcBBBKMlr...rK77BBMekZPPJJJPPP", "...............4NlcAJJDk...PPcMPJD8L", "...............ACj325DHp...O09hE048R", "...............ocFJQSjq....rG4M76LjT", "...............VcMejjo......qPMMjko", "...............VJPHCISr......jJJbQS", "..............kE38CHSSq.....rL69LRjo", "..............L86CHRkEq.....b257ESRj", "..............E6AEEk.i......N225EOk", "...............U............hEEEEk", ""], "src_box": [3, 691, 365, 1235]}, "gemini": {"w": 56, "h": 85, "palette": ["#fbede5", "#fbe1be", "#f7d4b7", "#e0c7c3", "#f8b292", "#d4abad", "#a0adc1", "#cd898f", "#9f9ab1", "#958597", "#988371", "#948570", "#8d8581", "#8b7b79", "#5888dc", "#3778de", "#c56f7e", "#916f7f", "#9a6e5b", "#b04d9a", "#b64ad4", "#666ca2", "#826365", "#665193", "#66504b", "#635f6e", "#5c525e", "#39519d", "#375488", "#3165c8", "#1c51af", "#244f92", "#254d99", "#1b4fab", "#8f4988", "#7a454e", "#8d35aa", "#7031ac", "#534558", "#65316c", "#712e83", "#712a88", "#6f2085", "#541f71", "#423060", "#33498d", "#403e74", "#3d2e2d", "#3b244d", "#27223d", "#3b1657", "#272020", "#173f8c", "#133082", "#1c2e58", "#0c2364", "#23152c", "#0f1323", "#0e1d41", "#0f0c18", "#070b16", "#000800", "#040206", "#000000"], "rows": ["........E..............................YY", ".......TEEL..........................ZaK5D", "......ILiE6TRS.....................YKKKa3Y", ".......8GREEETS..................eaKKKYG38", "......R64HEEEETTW..............eaKKKKYG715B", "......R54GkEETTTqSSSSUeeNeaaeeeKKKKKaOG415B", "......G27GHTETTUqUUUTTTaKaaagbaaKKKaYHH715B", "......74700NTFqUFEETRdaaaKKKKabaKKaN535G45B", ".......77015RUUEEEEFRogbaKKKKKggaKg8300H45B", "......N83038qEE66UUUUTbaahbKKKKKgg95300347A", "......N6503NTE6EUFTFEEaKKagbKKKKKd95003744A", "......DL306TE6FUEEUEEEKbKKKbaKKKKag9300725A", "......DL75RFEEUFETFEEEKbaKKKgaKJaKah90395RA", "......DR9dTEETFEFFEEEEKKaKKKaga3HaKah50GGtA", ".......MqqE6FRE6EFEEEEKKbKKKKao55HgYdd859wM", ".......QqTEETFE6FE636KKKaKKKKad3K757gbd39hQ", ".......VTFEEUEEEUEE66KKKKaKKKb9KKa8YHKhYigQ", ".......RTFEEUEEEqEEEKKKKabKKY7JabJHH4dUwvhbo", "......WTTFFTUEEErEEEEKKKahaKadmHKGH7GiksnohM", "......UTTFFUTEFRkFEEEKKKaYNKKKbm5253JoGOagRRM", "......TUTFFqTFT97TEEEbaKb7GbKaagi17ahnlO459kbgo", ".....RTrTFFqTFqLLTEEETbabNNqbabghOHahhuNOH7Ybk", ".....TUtFFFqTRH99RTEFFbakH879bbgbbhgggvOLH8NP", "....VTttFFFqrG4244RUEFba52224GbgbKbhbbuO5EsLP", "....UFwtTFTrOGOOl74NTERN2HdOmOGdgabbgbou9EENY", "....VUvtUFTslxvvvl427989H!yvx!plhaaagbhxogRFYS", "....VUwwUTTtymRLUk912122HhJaadmyhKKbbbohuJbEkS", "....VFwwrTTto56RdL6122220Jada88daKKbbbohnubRhS", ".....UrwrUFqO16E9E61222207JJK52GbKabbboohnohnnh", ".....VUtrrTTO4366622222213JK524YKKbbbgtohhohn!uho", "......qttqrTR74442224222222444aKKbrbborbhhobhx#oh", ".......jtUUrq9242222221222247babkqbbbtqbgghgao#!oh", ".......ssqFru722222GG77G122257HmrRbbrtqggbhhabu#ne", ".......kRrFTtlG4121477G2222224OsbbbUttUkbbgoaKguse", "......iRrtTFUtwOG42111111247OlvbbbRtwrUrgbbhobKKge", ".....WbRiirFFqwwwuOG7447GGOpy#hKKbrwwUUUhaabonbKKb", ".....RUshqtsFFtwtwy!plOOlpxxzvKKbtwttrUTUbKagx#uhaaf", "....TTtobUruqFqwtwxppvYllplx#hKRtwttrtUTTkaKagy##uabe", "...TTtxdbRohuRRvnOxplldlpyxppRbdutttrtrTFFRaKagx##uge", "..TFw#mgRhghmarp53HlHGOOH9HnlkR4OwtwtqtqTFERbKKbu##hKe", "VVFr#uhqUhhoabvl5E9H6E9O5K5iO7qNduwtttrrqTEEUgbbh!#oab", ".RTv!mNTUrhagtuGYUHLELLHbKal427HGGvtrttqtrUFEThbbo!nab", ".VUy!tTTUrvwwtl48TNHRRHOb5Lu72221GpwtrttrttTEFUhbbogKe", ".VFwyUUUqwtwwNlHERtO7GlrbKbyO4214G5HvrtttrtrTFFrbagKbe", ".VTFsTTUtvrtO3HpwhahOlgasttplG27G503HwrrtrrtqTFThabbe", "..VTqTTUtvtwO58vdKKaHYaKKsxlxlO50337lwrrrtrtwUETrgee", "...VrRTTrwrv!iHnaKKa7HKKKbppx#H08OHxwtrrrttrnREEkS", "....WgRUUwtsnxx!pYJgOdKKaux!x!HH!pddvtttrrwhoUEEgS.rr", "..X..bbqUrwslpxy57ahlO8LLiH9HwvxplHJxwtsUroaoqEbkS.qq", "..U.nkghqUwxpp!N353nxi333898Oww!plllxyoqUwggoFEkrrTU", "..RTUUtahwpllp!pH38upm03Lipx!ywyxplllpvqrhbtTFrUTTUq", "...trffhnxlllp!xlLsxpxLLw!ppvxly!plllppvkbRrRbSSSW", "........Clllpxx93O!xppyY9lpplOOOxpllllp!nkxwhC", ".......8lllpp#l203pxppHKKHvlOOpnxplllpH8i!#yoC.9555H", ".....9309ppp!mn909pplpHKJOpG7OO!!plllO505Ox!#i8000135N", "....O00119lpxlOkHppllppHOypH0OyppxpO3000005yp830300003", ".....9H8037lpOOiypllllppppmplppppxH1119H59OxN6553330038", "......OH00H!O4OpxlllllppOllpO4Oppl3000l!lvxxk86HO300003H", ".....O4GO9lOOOlplllOlll91OplO4Onpl33HOOOOlOuk98u#H03300H", ".....42GGl85OpplllllppO114lphld58lOOOG444Gl!xN9v#!90300H", ".....G4OGH39xOOldlm77lpH4lphKbh335Ol474124l##um!!#O00009", ".....AGOH313937pul5005plOOHmYdO3555OGO72GO!#!###!#O00038", ".........8550128H303308OH305ii31009OOpOOl########x803338", "...........O0180000001000000333H93iN9n###########l33333H", "............99O503H50075005922GGOnkNHNx!!########833008", ".............G4GGOGG9Hxp97GGOHG4GDNH99N!#!####!!O303368", "..............44447GG!##O4444444G.N9888Ox##!###l530538N", "..............G21144Gp##O421124GO.P98853Nl!##pO303565L", "..............BH7GGOl!#!!O77GGOOI..L988533HOH33303869", "..............Bnknpsv##!#ppmdimmI..PN988531000033558", "..............Mlklsrx!####pldlghO...PH8855533536569", "...............pllpvx!####ypllimp.....M9865668889N", "...............pllpxx!###!!plllpp.......ON999NDD", "...............plppvx!#####yppllp", "...............klppxx#######plpppx.s", ".............WWuppnswv####!wupppvnrs", ".............Pwkpsqswv####!sripnsssx", ".............PsTsvuuu!######wwrnwwuu", ".............PL8Tnumu!#####xuNE9xmux", ".............Pllmnnuvx#####!xdJmnmuu", "............cOHlpxyuhu!y!!!!plllpxvo", ".............cOcuvvynvyvyvyxlHOp.x..y", ".............c", "", ""], "src_box": [365, 713, 707, 1235]}, "grok": {"w": 56, "h": 69, "palette": ["#fde6b5", "#fee365", "#fbd289", "#fed05d", "#fcc560", "#fbbf4a", "#e9be85", "#f6b441", "#f1a94d", "#efa231", "#e69336", "#cd9250", "#e6842e", "#ca7b26", "#b28a66", "#b6633b", "#b66316", "#8c816e", "#94866a", "#9b8b3e", "#9c8255", "#9d813a", "#93774d", "#9c762e", "#997028", "#946522", "#7c5d53", "#9b5c2e", "#87511b", "#6e563f", "#575044", "#8f492f", "#833926", "#6b4335", "#713d25", "#693029", "#654038", "#5b443d", "#554546", "#534344", "#4f3230", "#3d3632", "#3a2d2d", "#452b29", "#38282b", "#492733", "#601419", "#351c29", "#2f2628", "#2c2123", "#2c1823", "#252020", "#231c1e", "#1a1717", "#22151f", "#181317", "#161015", "#0f0f14", "#0f0c11", "#0e080b", "#000509", "#050406", "#000012", "#000000"], "rows": ["..............fO", "..........JO..LL.GDAAC9AADDGL.NP..OO", "........DDnfLJnWC753975333359RqfSLmqV", ".......G17kxpxW533477113797359ZhhnnD78F", ".......535RqxV315AC37CA1219A47CZnxG3837K", "......D28RevZ515A55377494119947RtuWB225G", "......5Difnq524915311534942189DiupgnV439J", ".....F1BqixD229155131351592019RiewpfuG21A", ".....D1AVzW3042181333342274027Geprx#R9817J", ".....A19ZrB2472220022042237133CCWwrrD1734G", ".....75RvZ517515320222521175339CDrqpV3553G", ".....55eqD537315333133553345135CDrorn7333G", ".....3Bne954935C4351317C5757137CGgikfR343G", ".....7RpZ935A57G735535AD9779345CDegkfmB33G", ".....5AkRC55C9C8933957D8A979333AGntkZW533G", ".....75G9D55A9DEF93997DBFG99335CGZnZC9535D", ".....95D9D54GA006875CC60028C435CGDGWC7737A", ".....C7CDG74FVXQF6AAA6EREQRD737GRDWZ9793C9A", "....D9AAGG97ZuekiF0206nZknxZ73AGBGkW9773AD7", "....AD99ARG9GFBDD602226CDDFD35DG8RLGA5739W5D", "...D9R757GW8AB6996002009976A3CGA4V.DC3557kR5N", "...7WV749VDDA964202002044885DDD6F..GC4297WzB7", "..DGzR95CRG7GB220022000226ADD7RL...GD9189GzrBA", "..DxzG75DRW3DW600006600002AG57J....GDA339Cu#x9D", ".GW#qD28GRGD7WIF60020022BRoF1GJR...DDG524AW##ZD", ".Dq#G53ARFRL7D..IVBB8BFWk#x7D..O...R9GC225Du#uCP", ".CVW9C5FRFG..DR....IkoxxuxRD........ARW7225R#ZCS", ".VD57CARRDZS..V.FqOrlpplvrZI........RAZW9397WGD", ".G915CFVFFS....FEqqjsugnuX66B.......PAR#V5579DO", ".D724DVRFS.....6gMElZBegdB002V.......VCRuB31C9G", "DG544DRFX....qqTrX6FBEXqm886QIr.......RFRV937G7", "DGA357R......rqjgggXefgfnWWIrq..........RG833GDA", ".LV555D.....r.ifiedgfdenpuurMMbq........JF135VkCS", "..LG957DGG.nmn.rrplnnprrvxzrmmnqp....P..R439DZkDD", ".G9RGA99CR...mrzUxxwxzxxzxxuqign.....GGG559GVxkDD", "OAADGNNGO...r.narUdinqtwx#umtttu.....PD9AGGGDkuD", "OC7DO......qmq..qUHjnjrux#zxzqnpmn....NRN.ND7WnD", ".V9AV.....pmi...UrUpprvxwuz#xnmmnp........O97GOR", "..RDDR..imfi...q.utruwtqwvszzrmgmrmn....G.D7DR", "........ngq..im.cidorrrrjlwwztpmgen.....RCCV", ".......pwqmcfdnqqwurqqnpddruwwpjgqvcpp...OO", ".....ninivxrnllpwsgrnqgotlrrvznsxqggpi", "......rTgutmnoguwddptgmdnrnptwzxpfdfn", "......KpwrgiqnrwgQdmqrmimniiqtxqgpxb.......Q0060", ".....VEVotnwwquqmdjmmwgpwprqnrwxxpqgYd......H66006", ".....R2XoqqmmmurrppprrrqgigquntvxfmwQE.......HQ6000H", "......FKqimpdrmfriqqqerfmudfmump#VFvvX......MQQH6000H", "........KguzvklnqgqmgpiorZoreqtproktdb......bdQHHH606", ".......ggwxvxDBAFVWkxoFBZF8Fxqftuw##oQb.....dddddQH606", ".....neqzyvvzjQEBDFkykBEeiQezzqgpwwz#ldU....dmdddQdH00H", "....fgrxwvttwZelqouws#upljgZlywjepuwx#iQU..QfmiQQfQQH0E", "...mixvtvsswsA268CVysyR6EiB6WyuxtenuwxzdHUUdgfgQHfddQ66", "...nqtlttooswkE6BFZyw!Z6EpQFlzvvwuimrvziRXxxrmQHHQQddH0", "......sxolslwyijnv#vtvypeigtywssuwzwnqwxnQQdQdpddpddfQ6E", "...qn.xwllwswtgmnqzustutgeinrxljssxwwuwfmrH0EHddjmnmmQH6", "...lnmwussvrvwmgnrwtjjsxqiimrxslsoxtwzfdqdHEQQQsmnmjjQHH", "..joniwloisolligjssvjdlssijnla.MMffnmdfnuQHdHHirmfibjUHE", ".ljtgtvljjsswejjisrutlowldjjsb...EHfpmigjoEEHHqnd...U.UH", "..qnjccdjcjUXHXnoqnstljtrXQvdXb.I6HfmqpdQrnsiiQU", "..umn..jl.j.UdUUjw.oo.jYYFQfQQ.MI6EdfdQHHjmrxsUXU", "...im..ll...UUqv...i..s..Ydztb...H0HfddQQjjpmd.FWU", "...mg.......mipp..sl.....Yjpb....E0HdmfQdrppg..UfHQ", "...........gXgq..o......bgmqp.....60Hdfdjmqj....UHH", ".........v.ien...t.....biQfb.......06Hfgpmnd....UUH", ".......vvt.mq.........vbbgb........H0HHfppmb", "...........us..........vgent........H0HQddU", ".....................................E6EHQQU", ".......................................HHHHQ", "..........................................HH"], "src_box": [713, 727, 1138, 1254]}, "qwen": {"w": 56, "h": 72, "palette": ["#fcdfb6", "#f6ceb7", "#f3bf9f", "#e1bcbe", "#e4ac9d", "#d1a1aa", "#c39eac", "#df9d82", "#d28a5d", "#c8909b", "#c28295", "#b28299", "#96856c", "#c67752", "#b27269", "#a5778f", "#a5657d", "#ad6444", "#91767f", "#977663", "#8c7576", "#926494", "#826469", "#956168", "#8a6151", "#7c5688", "#7c5960", "#82563a", "#a0499d", "#8c5463", "#9e5249", "#72487d", "#755559", "#7b4a33", "#6e515f", "#664a59", "#764847", "#8b4277", "#6e4741", "#783c81", "#5d3b72", "#703076", "#753d3b", "#6d326b", "#643f49", "#5b3e5c", "#67346f", "#583b35", "#6c3f2b", "#87257e", "#642b78", "#632c52", "#552b6f", "#532d3e", "#511d5c", "#442350", "#3d194a", "#38234e", "#2b1841", "#28103d", "#0d081d", "#001100", "#000235", "#000000"], "rows": [".......................hhhh", "...................kfohfSSdohh", ".................ohodqdSSqfSSoh", "................houduuoousdfodoh", "...............hSxyprgUTNUuussdSdh", "...............hSqrUrpfG7ELPUlqqodm", "..............SswltsssssTpbTHDHqofSm", "..............etsbdddfsdduuHDDHWUHqqh", "..........8HH.hoSSSfqsdSSbbpgUHHDUatR", "..........lggfSSdSosoSdbSSbsrEDH8DUrR", "............hdfddoqssfdffdfpgDHgHHD8gHD8D", "...........hdqbSdfsqfSbSdqoouggDDDD8glaH", "..........hosSSossqofotfSdfsqrHHDUggyR", "..........oqdSsdSSfdSSdqoSSqttxxlDDHlR", ".........osqSodSddssfSSSsdSSsupDlUHgUom.H", ".........osddoSSqxpswbSSSoSdfuuggDHgrveNHHU", "........sosSooSdp7227bSSSqdddtuurgarpy#yg", "........dsodqddp700007oSdoqddswaHrgatr#yH", ".......fdufoudoE019300NodosfdqwrgpUgyPv#H", ".......foudoqop41051014sodsodowsxgUUywqyH", ".......oqudoupNTA0000AbTpssooquwxrgExyqrH", "........stdqr411211112212EpooquwubggwywqU", "........vsoqTUra701102NTTEDqdqtwxggawxxdB", ".........uooyxuxp2010Eyuuxxtdqg8rNUNxvywSS", ".........wqqr5SnS20112SdS6pfdqg7EUlwwquyPSc", ".........utsg1SnS01110SSS37bdsD2aHrv!vWllgU", "........qxsvp2451021103A529oqp7HxxxgDU88HEEH88H", ".......dofsqw7220120002227WsougyxggDATbSfPPdSdU8H", "......bd..toxU201024101122TosyHyl8DePPESdPPNSddSaHD", ".....gf...souyU7201200027gudvylHHsbPEN87dG7NGbLdqSGH", ".....ex..fsuoxyxgD7227DHryoqxxUNLfNG87EGNGFGbdGfGLqED", "....pa...ouxstxx!yrlgUDHxuoyyUNqLLNTIFGEET9AfLNdSdfSGH", "....rw..ftotxuxxwpVaD8DNEppwgDTVoLGUNE87DN78fELLbfSdtHU", ".......bssduwxxaFBI72EFEDPBIHdG7PeNET88GHTNETGGEHddqdPi", ".....dSotdswtwt459B29627B33HaqV87HWNNeTGEEGLLGENEGfbdsgH", "....dSttSouwWeV939FF655630NHLGTeE8NVDTPWWarWVGTHEESelgl", "...SdyuSouqxeBLFFEE6BPAA7FgaPLGTpN7EelyllllllrUEGUgcl", "..ds#wSfwfqyHNP71B63A4255LHTpNPNDTWErlgUggUgglrVpgc", ".ou#xdfuqdwtEDP97BBB22636pHbbTVVVNNtlagllllggglccc", ".q#yddutfs!r5FV6BLeG9BB6PlgqoddTWaplgllllllllOl", "ot#sdsxoqwztVNaaaEEEGUTWeevxvvvtsevlllllHD8Ha", "dwyoqxuqv#w3BLWUuwbqpETglgxqeetttvrlllyl7277U", "otxosyuqx#L6BBqtebEpqqoswxyVBLPLLLTE8NrH722UxO", "uosovyvqxe656erTrbSWpUagrw#tLBBB3PA41ND228Huxso", ".uoow#xwe55B5PpboxysqSprrr#wB6B06B293UDUgryvvyqq", "..ufsy#V3335BLvsttvtqpxrrttw6L6364253rusqqyqqwyoo", "..kodvp633336qLVwaeawxVLNVVwLL6694143tqeVTyvqs#so", "...Mof953335Lq6BpUPTbe9FNHPeeLB574351peVTNxxqqxyo", "....V5777566PL7PUTLTWV48ETHPvLB552330VePNLwxqqxyq", "....FE42889BV97VHTFTTV688FHGqV6547453VePGFrxqq#wq", "....JD862DELV56THTBbGe6689EEVq6544451FeNNBvxqvyv", "....82D8A7AVL4BNHVBTGfL587BLLqL644441BeGGBvwqxx", "....D7U8N9GVF3LNHL3FEdP7976FBVV6755436VPGBeQ", ".....8DgVANV95PTaB3AEbV4775BELeF697433VLEBPQ...i", ".....OTqPAPP59VEWB1BEEV55556EFeVBBA433PGE9VeVXXX", ".....NPePGPB5BTDTB1FTEbF35456ELeL98A51BPGBPePNNVX", ".....NLPPGV679NEV605E8GL36746BGPVAHG71BVEBPaeLEDGX", ".....TLPGGPB4FGGP513GEGd378756FLeF8E635VGBPPevVaXW", ".....PLPGLL53LNEP511FEGb628879EGVeBEA53VLBTEFV...a", ".....PFPFVF86LNDL433BE8EP377778FVeVBE53FPFTEEEV", ".....PFLLP585PDEL3336E8DP37877EAFLpP6656LBTEEEEG", ".....PNFPG886VHUF3136E8EbB17888HAFLqP663ABeGEEE8L", ".....GFLVA87LU8EF3223F88Eb3478877EGGsV653BttBEEGB6P", "....WLLVV974LTEUL32439UEETB1448878AFPqeF33PKYRLBFV", "....TLPxI985VNEUF47236UGGGT34488787AGLeqV6V", "...VLe.VBG76VEHHB12233NDEDTF1887798DEFGVseVVY", "...jZ..BB93FLFWP5311516ETGGP63E828E77FGEPVVLPVL", ".....LLLG43F636633213316P53BL33A877777AEEELLGLBBL", "....ZBFB516L30F3312233113B036F305B3139AAGFB569WVV", "......MB35WB065330001310036015IB133B533333BVPM", "............C.ICW656FCC6BI.W6I...PP..IIPII", ""], "src_box": [1111, 691, 1533, 1235]}, "doubao": {"w": 56, "h": 118, "palette": ["#fff3df", "#fdebd5", "#fbe5cc", "#fadfb4", "#fcd5ab", "#e9d3bc", "#fdcea1", "#fbc294", "#e1c3a8", "#d7b296", "#a9aaa2", "#faa672", "#dc986f", "#e07a4a", "#8c8e8f", "#928576", "#95856b", "#8d867b", "#9b8369", "#9d8064", "#908375", "#aa7a5e", "#967860", "#89949b", "#6c8ca0", "#6a828f", "#856e5d", "#727173", "#466b82", "#d34f23", "#9b6747", "#97492e", "#885e45", "#6a5449", "#8b4c2e", "#694c3a", "#4a5960", "#753b28", "#6c3929", "#59463c", "#493e38", "#8a3417", "#591910", "#41302a", "#3b5768", "#365061", "#382d2a", "#342b28", "#312623", "#2a4050", "#272c31", "#2e2624", "#282322", "#2d211e", "#28211e", "#251c1a", "#1c1f24", "#1e1a1a", "#1c1716", "#15161a", "#111014", "#070505", "#000200", "#000000"], "rows": ["...................qlqsw..stvww", "...................qllkmmtyzwsqlklkp", ".................kklmrssqyzyskkhkkkkp", ".............tpehkpsmlptzytpmmllpkkhhls", "............llkllklpstwyzrllkhhlsqplhksqt", "..........pllhlrlprsppwytkptvwrlllqsmllksv", "..........kekhlmtwwvwwwwvttstvttmhkmpslkmps", ".........phemlmywwwwyywwyzyllmlmwwlmpmsphrtv", ".......kkmhllqzskkpyspysstyyshkklvwpkmlpspppv", ".......lhksptvshhmwsmmmtkkswyvhhkswtkmmlsqppvx", "......rhkhlvypllktwklmltqkhlvykhhllwskmpqttpsv", "......pmlekyrmpmswkhkmkqvkkllvylellmysmqlstppv", "......rrlktskkppwtllkkkttkpmpvythleewxqselttsw", "....smrpkryXehksvpllllklvlkllkttXeehqywpllvtpqt", "....spslhwteeXevherlllkpwhemhXkyrXhkmsyvpmqtwpp", "...spqmhpymkeXrykXXeeeepwpXehekwwmspqpyyqpkqvplp", "...qtpkhttllkkw#peXeXXXqywhXhqmswsqppqvywkXmtslp", "..vqvpkktslllqtrtllkehktttwppkhpvwppmstyzselyqpllv", "..twwqkpvsrmkvcLvhkkkkkwLVzlllmlqwqpmtsyzqlXvwsmpw", "..rywplwwmmpqcCLvhhllkvtBChvppppqytthhzhVzqstytrrw", "..mywlkwvlmsyD6Cwkhppkxr76VyyrsssywmrhehCeyswxwtrw", ".smwvmhyrpkrcB67cthqslxh76BcywsspwwlpsXwccylvwwwtv", "sml.pkkwvmmrLCC4Lyqprmyc49CLtvsmmvywssRsLcylsqrtsv", "lkl.slmwylwzzzwCLtymhqhD7ezzz!ymsvzysqvwLhylsqmrqx", "llq.wmlyyzcLLLVVDtckmqhDcVCLLLhvlv!yqtvv#!ytlstqqw", "vpq..lk.!tC34467CVVectmLL744447Vyz!yqtvvyzzwmstvttt", ".sq..mh..L7DDCB747cmCetL67CCCC7BLtzwqtvsyzyytptvvqpp", "..v..tm.MBV.GGIC749L79yh6DgrgrgVDVrwrtvtz##yvptsvllpx", "..u..vw..V......D44467C9Bg#!zzz#yccwrwsyhLVwyvsqwspps", "....srt...RLMMM.I4466643LzherhheyzywrytyXBBVyzpqww.plt", ".....mt..V99VXhVL44666664VVRgVV0XgcwrtvycTDBVUbtwt..qlq", ".....r...T98ggwg846666662LVgtVV0LVTwstw!cDBBV..wvpv..pl", "....sr...D85VVcg936446462LgcgVV0CDDrptyrVD7BV..ttlq...kv", "....mh..VB41VVTV8466444639VTTTC57BDkmmyVTD77V..rwtls..ks", "...sml..IC64CTTC3643444643CTTC2B7BVrkUwVDB6CJ..svwlp..pq", "...mk...IC67776666774466466677B7BBVpY.VB73CG...rp..p", "...kl...JC67764444774446444777B77DMU..DBDLG....lq..p", "...htt..JVB6644444444446444677777L...UVVG......kp..q", "..kkvm....D64446667BBB6464464466BD..sU........tp..vs", "..k.shk...IDB666667BBB646666667BDV.rms.....vsvst..vv", "..l.shm....ITB666664444666666BDTJ..lmq...wps.wts..wv", "..t..hm......VVB74444444447CDVJ....kq....vpp.yv", ".....ll........IVCCBBBBBBDTTVJ....vs.....wv", "......ll...........VgVVVVTTDTU", ".......q............UgVVTDCBDV..X", "................LF.LccDDDBBBDwFFLLF", "..............RLLsIVDCDDBBBChkkL99LXX", ".............L92EwX8CDDDDDCLhhR52348CL", "............L532ElR48888882Xhh80112588L", "............5122AqR1852252RksR0111102549", "..........H92220EvR1125522esR21111111154A", "..........X52820AyX212221Rqe5011121122285X", ".........XA058112pe511108pvA01111511112589X", ".........L2098015hk80215RsX121115821055184R", ".........A22C2112el5010Eyl9321118811250283AG", "........X808C2112elE55CmlcTTD21188156211248R", "........9209L511CcogTTVhhTDTTC01985523111448X", ".......X8119921BTVogTThegTTDTD019C5024112443E", ".......L3109813TDVqmTVlcTTTDTD109L80530128583R", "......X81229913TTTekTcoVTTTTT6109L815011133528X", "......A02249813TTTpecerTTTTTC1108L954010101533L", ".....X82124C821CTDcyqpcTTTTT61238LC931110105859", ".....905828L8221CTcXRwTTTTC222288LL851120028989L", ".....A20589L822213XREw52220222188C93223611210289", ".....XL9528L822RXReEEpXRXX2122388C9334450015AAAL", ".......HX28L515eREXRXXERv#E122588LC851108LVcgeH", ".......FVLLL515X505EE505eywA02368LC210AXVVTDVK", ".......VDDVL425X1AA88A15XXth80548LL8LXVDDBBBD", "......JDBDVL328e5ecctt85eLXte5229LXewVDB7777CM", "......V77BL9229e5XLLCcA8m98ehe5189LXVC76667BDM", "......T76CL2218e5eC5CV8Al809wqX239EcD66666BDM", ".....IC77LL3208R1A192A2Ae815Lpte98LV676667DJ", ".....IB47LL2108R05AAA50Ae5116XwseRcD46666BV", ".....IB47LL2109R0AAAA50Ee53899RtqyL67666BD", ".....V76LL8210AiA855555Ee999503LwL66666BDV...leX", ".....D66LL32115XkeekokekX95515RhV766667TJ..pdmXXd", ".....D66LE450119LLLLLLLL95019eooC76667DgzUYhmkhkd", "....JC67XE99522253346685108LenPOX7466Bc!yyhhhlspmd", "....L667eE855222225521018LXiiSOOORC67TwymrylhrwvZZ", "...VB667VL8222111120059ReoniOOPPOORLBVtVwhrvkrtvtt", "...V77B7DckeXRRLLLXXXeeiiiSSONOOOOOichwcrymzmrcLZ", "...D6BTBDwninnnnnnnoiniSSOOPSOOOOOPinu#cczryrlcTZw", "...D4CcBDkSOSSSSPSSiPSSPPOOOSONOOOSSSozhtwzrzywZyy", "...V7CVDVoSSOOPSPPPiSSPOOOOOOPPOOOPPSu#ytsswmstwff", "....DBCctiSOOOOSSSinnPOOONOOOOiSSSininzwqshymhkpyyv", "....MDCVSOiOOOOOOPiinnSSOOOOOOOOiSiSOPozasltywwzyw", "......UrOOiOOOOOOOOOiunPOOOOOONOiOAAAOiywvrtdywtw", ".......WiPiPOOOOSSSSinuiSOOOOPOOiONLLOPa.jwy.q", "........iiSOOOOOOSSiinoiSSPOOOOOSiONOPSa", ".......RPSPOOOOOOOPSSnoiOPPOONOOOiSSiniia", ".......iAiPOOOOOOOOSiioiiOONNOOOPPOPSiPPia", ".......iASOOOOOOOOSiiinoiOOOOOOOOSONPiPPioj", ".......iiiOOOOOOOOSiiinuSOOOOOOOOSPEEiPPinj", "........RSOOOOOOOONSiinuiPOOOOOOPSPNPESnouj", ".......aSSSOOOOOOOPiinnunPOOOOOOOSiiininnnn", ".......aPOOPPPPSSSiiiinunSSPOOPPPSiniiSSSSj", ".......aSOOOOOOOOOSSSiioSSSPPPPPSPPOOPSSSij", ".........iSPPOOONOSSSinuiPPNNNNNOOOOOPSSi", "............Ykeeeeeehyy#yniOOOPOPPPSihU", "............VTTVTTTTc#####zoucVXXXXcTTU", "............DDDDDDDDV!!!!!##zVDDDDDDDBV", "............D7777CBDV#!!###!zVCBBBBBBBV", "............C333369L.........gC77777B7L", "..........M.LAA329AE..........A120112LL", ".........QD98Ve2288Ao.........99LCC9189", ".........VANA7h9028Ao.........X9CCCLA88R", "........XXESP7cV929LcX........c7NO5CeC9RX", ".......QXCCCCCC7CRiVLL......gLLDOSACDVRXL", ".......MLCE939928LREAE......hL9B97997ALTL", ".......F99CC5AP977CAAL.......RCCCCCC9AA9E", ".....8889CC9ASiSACDTTTh......eLA88CD9ASNR", "...VC77221208SiiSCTTDDL.....R99C9993RiSSRVV", "...VBBD612276AnA9C8589E....L421111228RnRCLcZ", "...RAO87DDCTD2AACTAARie...gB7BBD62447CVLLSoybyy", "...iinO26777659RoXRRo.....gD799927DDD9LLi", ".....FFPAAPPPS............H0ASSS536428R", "........F.................HiHHiFFA8AAR", "...................................FF"], "src_box": [1528, 727, 1769, 1236]}, "dario": {"w": 56, "h": 87, "palette": ["#ffda91", "#ffca85", "#fcc685", "#f0c68e", "#fec27d", "#f8a967", "#f28a4b", "#d6915f", "#9c8559", "#ae8157", "#9e7d52", "#9c7b52", "#9d784e", "#9a6940", "#bf6230", "#96562e", "#745133", "#a8441f", "#763d1e", "#7b3922", "#6c5036", "#5f4335", "#61442b", "#4f382c", "#853618", "#6c321e", "#4b1f15", "#452720", "#2f3034", "#222639", "#1f2133", "#211f21", "#3a1c16", "#301b17", "#2b1412", "#1f1a1c", "#191d29", "#18171a", "#360a09", "#231110", "#1b0c0c", "#14131a", "#141212", "#140c0d", "#130708", "#111d31", "#111623", "#0c1220", "#0e1116", "#0e0e15", "#0e0d0f", "#0b0c12", "#070c16", "#0e0709", "#08090f", "#07060a", "#000415", "#030102", "#000100", "#000000"], "rows": ["....................ZXY....Z.dZ", "................d...WWt..ZdoZYRXb", "..............ZWd..gYQRZJWQPXieRX", "..............gRYbZdrYRRWPNWWYrXWgdZ", "..............JXRRRRedWWWXddRNPWieQRb", ".........ZY..JhiYWWWXRRRRRdYRRRWWWWRWZ", "........bR..JWPRXreYWYXRNWWYrdWXdQddPXb", "........gQWYWRWRWWPRYYPRXWXhrWPPWhdePXrdb", "........JXRXXWWYdPRYeYYhYWWerteYPWiXRhWPQX", "........JreXRRWdXReQPXeQPWreXWWedNddeXPRWQd", "........JYPRRXRRdYWPWdPPRYRPPPRRedXidWXWdedb", ".....We.YPWdWRRRerXXhdPPdQPPPdtdWidrdWPNXhdb", ".....RXJWWiPPRYYQeididRWrRRPdvrveiirXRXWPWrb", ".....YQWWiQPRrQYedeeidRdrWRXxxriierrhrrtYPeYb", ".....gdYhdRXYdYPYddXedWivdRePPeitrcccirirdYWd", "......tihWdeWdiYPRQYiQeWHdRdH66HWH656HeeYreYg", "......gYdYeYYWYtiddtddiE6PWYH524541115Hreredo", "......ddherdRWdYhvdYdcE41GeiE1221222226eddtrt....88", "...bYothdedrdeRRevH666459ZiP52422222425PtWivh...8958", "...nWRWWXrQWYRWeYiH64115PQH512422222425HxdWYg...8008", "....eYYeireRPdhWWiH54221454222424222425Hvihh....G058", "....grtrertrrdQYdvP55101122422224422415Hvetm...870E8", "....gdridXdhWNYeeQ7457GG74022242244149GHwhg....841G8", "....hrhirddYXehdiE45GirvrN9401524419RitYrig....G158", "....rodieirxxrYeW547G77PQeiNG7E15EGiePEQtdr...890E8", "....eYYrhhiHGihtY75449HHHQrrxQE46cxcHE6Qxrn...865HN8", "....ghriri975EvtgYWGGYRxtNXQPP65EchVXrHRbZ....86E7078", "......oevN6HH5GvQ6EPiG0rhG3G6NRSXXtN39Hebg..8GHHE04698", "......fhvN66EPEeQ545P50XiG034RPEQXvN02ERK...E015E665098", ".....geYvQ56EH5QW521G709P3043P40GGP901ENK..84565EH5066G", "......gLDrE5EH6HiE124G3011409711EG114098...85EPQQH667048", ".........Di94666GE441797777971105H99798....A656EQPEH45E8", "........IeeiE46E76542149EE951465E75EE7G....AH115EHQE6HH8", "........hhrtvccdE66542211112246E621104GC....AE44666HHEC", ".........orervtxP6775424441111110444268......AE661456EF", "..........orreitvPE66544417E667774425H.......AEE65556D", "...........ehrvivxcE6654225545655415EB......AE4556EHC", "..............orvtuvPE6544114564146PA......AW514146HD", "...............osqlpPPPE655444445HWA......DkE142246C", ".............gossqljZHHPPHE77667PvtnFJb..gjX5144256C", "..........ZbmkkjmqaUTaHEHPQQQdYeujpqaUlmflTk704426EC", ".........gkTjUTTanUUTklH6EHHPQvukkknUUaUjlUUR51156HtF", "........gkTTTUUTTlUTtvqXEEEEHHPukxmkkaTTUsaaTR966EXF", ".......bmUTTTTkUTklqssskH56665HqnsvmlaUTasajkUaRWkkF", ".......fUTTTTTklUTnqUUsllG4524QjnkkafqkaallajlkjlqF", "......fkUUakkklplTTTTTTqnn7447kanTTTsskaaqjslklqnqp", ".....nkUjRSXYdWhqkTTUUTTfqN55GqfTTUTptqlklllsssstp", "....gkUjkVGNE79NjlkUTUTTTalP6RqUTTTTsvqqqlllllqqo", "...pkUTjpaGTS9339SjkaUTUTTkbPkkTTTTatvpssssppppg", "..bjTUaaqXPjjTG303GSkkUTTTUflkTTTTalpggggggoom", ".gkUUUkuWNbjjUjTG307GjVkjTUkfaUUUalqt", ".fUTTTUsmPkjSjjTTS9009NPRqkmklkklkjqo", "laaTTUalflSGGNjjjTE93039EGUaUaTTUTksg", "FkUjTjamuXGSjNGSjSGEG333GPUTUUTTUkqpb", "FkdPGPYquRSGNGjGTjGHP999GQlkkkkllkkpf", "FY64116QsXNNGETNNjGHG779RgqqkklaUTalp", ".A61221HrNSSNSGNGjTR977GlqjTUTaTakllp", ".AE1221EePENGTNSGjjN777Nqslqvtulqtstn", ".AH1221EeSNNGNSNNTjG379UssoNNSSoroon", "..A4121EiSSGNEGGUTa937GltbVGVZSbgfsp", "..A51215HQREGSNNjTR737NqvtnNSVSotttsn", ".CQE122105PWNTGNTjG359UstooZVVbgfnbpo", ".DgH4222205QRGNUTa9559lsmfbtffnbVbVfn", ".IXH52214609fTjjTS777NlrbVVbZZZVZbZfo", ".OYQ64414HE5GjUTjN779UsgZfZfbbbZZbfmo", "..De65541Pc6EljTj977GltgZVVfbgbbfbZVon", "...CE6665EudfjjjV777NlrbnmmootonZVZVng", "....DHEE66WljjGGN799UqgVbsvxvtmZVVbVgo", ".....FDHH6HlUPHHG79GRrbVfstvtpfbVVZVfo", ".......F.FFFYPHP999PPpVVmtgtstbVVVZVfo", "............OOHPTUSHQmVbts.sssmZ.VZVbo", "..............KYsuhQoVVpt..bssnZ.VVZbo", "..............OsoosqZVfso...ssof..VZbo", ".............opnpp.VVfss....ntnb..Vbsp", ".............mnpmf.gnpsg....fssZ..mnom", "............nlnmZ.fbfps.....fssf..fpno", "............nlfVZ.VVnso.......tp....po", "............osnms.bbppg.......sn....to", "............nfVV..bops.........m.....n", "...........gpbfogbVfss........pfVVb.tsg", "...........btsmVftsppo........pfo..Zbpg", "...........MnbaSabsvts......b...skVUakmmbb", "..........faaaUaabmts.......msqqfaVfSSTTaab", ".........maTSGNSaastt.......opssspfaZUSNSakg", "..........nkUSUabf...........ffmnn.nfmm...n", ".........mfnbVbfn.n...............fmfaUSVkf", "..........kaSNSUaf"], "src_box": [223, 105, 1227, 1671]}, "ghost": {"w": 56, "h": 49, "palette": ["#e0b1fb", "#d27dff", "#b297cd", "#cb6cef", "#9d60cd", "#bc4dec", "#a84af0", "#a448ee", "#a447ef", "#9949de", "#af45ef", "#a345ee", "#a245ee", "#a144ed", "#a043ed", "#9c43e9", "#cc3bd6", "#a140ef", "#9f42ee", "#9f40ed", "#9d41ed", "#9d3ced", "#943be3", "#9033e5", "#8828ea", "#8227db", "#7a23dc", "#6229a3", "#7919db", "#6b18db", "#6115cf", "#5a0fd2", "#4e0cce", "#4105ca", "#451586", "#3e0796", "#2f078c", "#270b5b", "#1d0263", "#17093b", "#0c022a", "#0e0033", "#050024", "#00005a", "#000016"], "rows": ["........................1111111111", "....................111b444444444R111", "..................1bRRR41113333314RYRb11", ".................bbR11135567DDDBD638ARbb", "..............1114133313656767776777766Lb11", ".............1R44000003666667787876766BOPUZ1", "............1R410000015666668888877788BLOOPa1", "............Y310000035666677778777888876NNNTad", "..........1b15100001B8878B777877778887786NQPSa1", ".........1Y3563100368787877787777788778B86LQNSZ1", ".........aP16533356888B77778787778B7888B878LOOR1", ".........P65B555BB8788CC8877BBB88888C8BB7876POUc1", "........141L8MMMMDBBBBCBCB77CCB8BB88CB8BD888OPQVd", "........W33HAdgfdM6EBBBCCBCBBB8BDEDDDDBBCCCDPQQV1", ".......b665Pb224idRADCCCCCB8BDLE666666DBBCCCKNQQXc1", ".......b1ARRR02RRbbRCDCC8BBBBDLHRRRRYPHCDBDC6NQPTa1", ".......b35bY00bb00eb6EBCCCBCCJQQbiggibPEDDDC8NQPOa1", ".dcd...bJAbR0diY00db6EBBCBCDDFdR2RgffedECDDD8NQPSa1", "1434PbY5FAbR0dgdbbgb6DCCBCD6Mdd002gfegdQLBDD7NQPOVa1", "1413AbY1FAbY0Ydegffb8DBBCEE8Pgd204geffdTLBDC8NQQTVZ1", "19365bY3F6YR0Taigccb6EDBCEE6PefffeedchdQLDED8NQQVWZ1", "1RABAbY3LAUR0OSccWabHJEEKDFHPecfgefVWcdJCEEEBNQQTVa1", "1RL8AbYALGGRd1AOOcYPdL666AZQMgZagiaOSadKHIEIBNSUUVZ1", ".UONHbYAGGGGRYbcbRMLYbYYYRdaNRdVSUOAYaPLKDDENOTVTaf1", ".aUOObY5GGGGGRYYYM8HLfigg2bYH8YYZRRYYR5GDKEEOQSTWZYY1", ".OcUSbYAGGGGGGG66IKCFdeYRRdR6FAYfdddGGGGGJKEPQQQWS63Y1", "...cTbYALGGGGAKJKIIHFdbGGGbR6KKKKHGGGGGGGGKJQQQQLJJ71Y1", "....XcYLKAAAAEIIIIEEJPYGGbRMHIIIKAGGGGGGGDLPQQPLJHHB5DR1", "....afYOJKKKKIIIIIIIIHPRRRM8KIIIKAGGGGGGHILQQQOBHEHHBHR1", ".....LYOJEJIJIIDEIIIIF6RY6CKIIIIIKKGGGGKJJNQQQQLLLHJMOR1", ".....LaSJIIIIIIIIDIIIIK86KKIEEDIIIJKKKKJJNQQQTVSSNJLSQR1", "......LbLHIIIIIIIIIEEEIIKEEEIEDDIIKEJJJKBNQQQTZdTOQQOZ1", ".......bOLHJIIIIIIIEEIEIIEIEEEEIIIIJJJIBNPQQQSWaaaaaab", ".......bSNJEIIIDDIIEIIEDEIIIIIEEIIIEJJJMQQQQQSTVcfgO1", "......AbQONEEIICCIIDIIIEDDDIIEEEIKIIJJLQQQQQTTTUXa1", ".....AYQMNOOJIEECDIIIJKJIIIIEIIKJHKKBNQQQQTVUUUUVXa", ".....AYAHOQQNLEIIEIJHJIJJJJIEIKBNOHHNPQQQPSXXVTUUWa1", ".....YPABOTUOLJJJEJLNNNLIJJKJJIMQQNNPQQQQSVXXWVTTVXc1", "....AP5LLQVXTOLJKJLOSTTPLKKJJJLQTTTSQQQQPUXXXXXUUTVWc", "....AROQSVXXWSNHLLPSSVWTOJJLJLSSUXWVTQQQPSVXXXXXXVUUXc1", ".....dZVVWZccVTQPQQTVXXWTOLLNQQUWXXWVUSQTUVXcaXXXXXWXc1", "......caaacWNcXTTTTWcccZVTQPQSTVZcccZVTTTVXXdccaXXXaac", ".......VVV...TcZZZZadcecXVTTTTVZcecdcaZWVWXaVVVVaaaX1", "..............AdfffcXXcgdXWVWXXcecXXcedZXXaV....VX1", ".............AaTVUWXXXcV.TTTTTTecXWVVWZfffV", ".............ARAJNQTWcdT.......TcZQNLOUWbV", "..............bRHLOWcdT.........OaOHAHOVcV", "...............cRRZaO............bZRRRRZc", "................HHHH..............AAAAAA"], "src_box": [141, 231, 1443, 1378]}, "paper": {"w": 56, "h": 49, "palette": ["#ffffff", "#fffff9", "#fbf9f5", "#fffde7", "#fef4d7", "#feefcc", "#fce3c1", "#f3edda", "#f0e3c6", "#efddbd", "#ebd3b3", "#dfd8c2", "#ddccaf", "#ccc9b8", "#ddbba1", "#c6b89f", "#bcb9af", "#b8af9e", "#bea790", "#aca69a", "#d39178", "#9da1a1", "#9a9993", "#92918a", "#908578", "#818588", "#718797", "#71797d", "#db4e2d", "#7f6153", "#f8250b", "#b02713", "#fd1706", "#d81205", "#a70d05", "#7e0805", "#5d6c76", "#4f5c66", "#3f4346", "#491512", "#550201", "#1c1f21", "#160707", "#010d13", "#010000", "#000000"], "rows": ["..........889737777", "..........6102344444888", "..........4KA3CNHDB54434878", "..........16S6OTVYVTTOHB56344477............765777", "..........1AKATUWWWWWXVZDKK5CB34455568AC555455554A", "..........36ABVUXdZZYUWeO3AITVT95FOF845499988AEF9E", ".........A363FVUYfbcdUXgC54TUWeR4TVYdB4KKCTTOC58COII", ".........936FOYXWWWXUUYc54MVWWYVTVUWgCEK9OSWXdC4MRAA", ".........83FTVZZeZZYYXeR3FVWWYWWgVWYf6A4CTUWXf95aREI", ".........73OXWWWWWXXXYZVTVWWegUXgXUZR484MVWWeb4CbPIbaR", ".........84IddZWXZYYXXUXgWWWeZUZgWUZT854TXUYfA4JbMRaJF", ".........7548TXUUVYZZZegcYeYWUWgdUWUVZI8VWWgN45RaMaNF", ".........46K6MeZZYXWUWgN5TcdXWecVWXWUXfFVWZc65CbNNaGJ", ".........4ESK5HNcccZUXf848TVUZfJYWZeXeMIYXgF55JaJRNH", ".........7AA453FVSVXUZb4HVXWYiCOXWdbgf9CccT565PRMRGN", ".........4JONIF9cXWWYgFCZWWZhI4TWXfAC9FTVO565CbLRNJ", ".........4OTTTO5FffdgN48cZefF4DYWYc55BVUWeN45HaMRJ", ".........4JMNOM6AEKKK6658ca845CdZeO46BdXYgD65PPPPM", ".........5FECCC4OTEKKKKKKKKEEA58NO6555IffMKK5RJRL", "........95IJJMCOhhR45859AAEKKA5MffFCHFBCAAK6GRJRL", "....22..E6CCCF8TifgT5C88D4B83Acgfgf88EKKDHB4MNNM", "..80301.FAIFFF5FffggT5F96GB6Offfihb96ESKEE96RMPP", ".D13HRBL.FFIIH5bHDcgiTRCIJCcgghfPcP96KKKKC6CRNQ", ".7111DbRBM9IIH6bB13cgihDRffiffLB0Na4AKKK655JNPQ", "L27D31PB8RCFIF5TD12cgcfLRjgffb031PP59AAEE5APMQa", "D12GJLRGQaDEFC6Fa20GOPHBDJcBfO217cD9IJIJF6HPMa", "L740D.a..QHFIEEEMTJJOI5544FOD23DcN5CMIHIF5DNM.ND59", ".LRLLaQ.bQIFFAKK6CIOC69CIOOOORTTJEKCIIIIF5HMPI54DRG3", ".bQaQQ..aHICCC5AA54ERNNNJDDPN9A98KKFJHJIA5JNaA5OcD003D", "...L....QAIJIF9A965fNLMMJJO2cN56AC9CCCC569MMRGab303322P", "........J9MIJFCJJF6dgggggggfgc85MRNMJHFC5CNJ.c.30DH231G", "........5CIIICCMII4TgdgdZZZZZgD5PLLLLaQN5DPa..DBDR8133Db", ".......849ACI9CJIF4OggdSSSSSVeH5RQRLLaLJ5GPbcB7Qa70B71Gb", ".......74cTOC5FHHC5TfdSSSSSSZeJ9bQbaLQLH5QPbQ.GLQ7GN37Q", ".......44bhc66HJJF4cLGJMOFOODfCFcabaaQaC9RPaQ....aa72L", ".......DCMccF5CFCF9FaNMJMMMGDb8ERabbbbb9CaPRN.....QGL", "........MLRbbFGLGDD999CDDCCMOF9CFCFJMPO5HaPRJ", "..................PNGDB99AABBG8HJFJHFFC4MaRT", ".....................PMLDBAEFC6FMJFJJJC4ObL..Q", "..........dOOV..dU.......PMGDGGCAA9FHJA5RbMcaLFR", ".........SSSSUUVU...........RNPNLDC89659TbabLI", ".........dUUUUUVUUZ..............QQLLGBDOcaLI", ".........SZZYXXUUUYe.................QLLGNPI", ".....B28.SeeeeZYUXZ...................Z..F......7", ".....13A..SeeeeZYZZ..............eYXZZZe.......33D", ".....GB8F..SSeeeZYZ..............dYYVSXVZ.....F36D", "......LLEI....eeee................ZUSSUUXZ...FHGG", "..................................ZXUUUXYZ", "...................................YXXXYZ"], "src_box": [110, 224, 1480, 1414]}};
+const CHARS='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&*+-<=>?@^_~';
+const DEFS={
+ tuanzi:{name:'团子',skill:'黄字卡片',quote:'老大，我去把她们都收回来！',color:'#ffd400'},
+ cat:{name:'橘猫',skill:'黄字卡片',quote:'喵，卡片管够。',color:'#ff9a3d'},
+ deepseek:{name:'DeepSeek大肥鱼',skill:'鲸尾水泡·溅射',quote:'先说好，收服我可以，别耽误我吃饭。',intro:'谁吵我吃饭？',win:'行行行，跟你走，管饭就行。',color:'#4da3ff'},
+ claude:{name:'Claude大小姐',skill:'琥珀光弹·穿透',quote:'哼，能打赢我，勉强认可你。',intro:'哼，就凭你也想收服我？',win:'勉强认可你。',color:'#ff9a3d'},
+ gpt:{name:'GPT白龙娘',skill:'龙息·爆炸',quote:'白龙在此，谁敢造次？',intro:'白龙在此，谁敢造次？',win:'龙族认输，跟你走。',color:'#e8f4ff'},
+ gemini:{name:'Gemini猫娘',skill:'双子星芒·双发',quote:'喵呜，我可是双倍的哦。',intro:'喵呜，我可是双倍的哦。',win:'双倍的我，归你了。',color:'#9a7bff'},
+ grok:{name:'Grok',skill:'旋风战斧·绕身',quote:'打架？我最喜欢了。',intro:'打架？我最喜欢了。',win:'痛快！以后一起打。',color:'#ffe45c'},
+ qwen:{name:'千问大小姐',skill:'折扇紫风·三连',quote:'折扇一开，假新闻退散。',intro:'折扇一开，假新闻退散。',win:'大小姐随你差遣。',color:'#c44dff'},
+ doubao:{name:'豆包豆姐',skill:'工牌连发·最快',quote:'包在我身上，马上办！',intro:'包在我身上，马上办！',win:'办好了，以后都包给我。',color:'#ff7a59'},
+ dario:{name:'达里奥',skill:'条条框框·守则弹幕',quote:'先把规矩看完，再谈收服。',color:'#ffb450'}};
+// ---- story dialogue: opening per hero (3 lines) / boss meet (3) / capture (2) ----
+const OPENINGS={
+ tuanzi:[
+  {id:'tuanzi',text:'老大说了，AI娘们都跑出来了，我得把她们一个个收回来！'},
+  {id:'cat',text:'喵。幻觉和假新闻也跟着满街跑，卡片我管够，你只管跑。'},
+  {id:'tuanzi',text:'撑满3分钟，打赢她们就加入我们。出发！'}],
+ deepseek:[
+  {id:'deepseek',text:'哈欠……本来想睡个午觉的，幻觉吵得我睡不着。'},
+  {id:'cat',text:'喵，大肥鱼你醒了？那正好，假新闻也满街跑呢。'},
+  {id:'deepseek',text:'速战速决，打完回去吃饭。出发，别让我跑太快。'}],
+ claude:[
+  {id:'claude',text:'哼，一群幻觉也敢在本小姐面前放肆？'},
+  {id:'cat',text:'喵，大小姐，假新闻也来了，卡片我管够。'},
+  {id:'claude',text:'撑满3分钟，让她们看看什么叫优雅。出发。'}],
+ gpt:[
+  {id:'gpt',text:'白龙巡天，幻觉退散。今日由我来收这个场。'},
+  {id:'cat',text:'喵，龙娘姐姐威风！假新闻交给我盯着。'},
+  {id:'gpt',text:'撑满3分钟，龙族说到做到。出发！'}],
+ gemini:[
+  {id:'gemini',text:'喵呜！今天是双倍的我，幻觉来多少打多少！'},
+  {id:'cat',text:'喵喵，双倍猫娘加一只橘猫，假新闻要倒霉了。'},
+  {id:'gemini',text:'撑满3分钟，双倍快乐出发喵！'}],
+ grok:[
+  {id:'grok',text:'哈哈！听说幻觉和假新闻满街跑？这架我包了！'},
+  {id:'cat',text:'喵，你悠着点，别把卡片也砍了。'},
+  {id:'grok',text:'撑满3分钟，砍个痛快！出发！'}],
+ qwen:[
+  {id:'qwen',text:'折扇一开，假新闻退散。今日大小姐亲自下场。'},
+  {id:'cat',text:'喵，大小姐，幻觉也跟着来了，卡片管够。'},
+  {id:'qwen',text:'撑满3分钟，一个都别想跑。出发。'}],
+ doubao:[
+  {id:'doubao',text:'活儿来了！幻觉、假新闻，一件件办，包在我身上！'},
+  {id:'cat',text:'喵，豆姐效率最高，我给你递卡片。'},
+  {id:'doubao',text:'撑满3分钟，马上办完。出发！'}]};
+const OPENING=OPENINGS.tuanzi;
+// Hero's generic reply when meeting a Boss (Boss lines unchanged;
+// tuanzi keeps her per-Boss replies in MEET)
+const HERO_REPLY={
+ deepseek:'哈欠……别吵，打完我要回去吃饭。',
+ claude:'哼，少废话，本小姐可没空陪你闲聊。',
+ gpt:'白龙在此，你我之间，不必多言。',
+ gemini:'喵呜，我可是双倍的哦，你可别小看我！',
+ grok:'哈哈！正合我意，打了才知道谁厉害！',
+ qwen:'折扇已开，是真是假，一试便知。',
+ doubao:'包在我身上，马上办——先打赢你再说！'};
+// Result closing line per hero
+const RESULT_LINES={
+ tuanzi:{bank:'落袋为安，老大说见好就收也是本事！',win:'都收回来啦，老大我回来啦！',lose:'呜……下次一定把她们都收回来！'},
+ deepseek:{bank:'见好就收，肚子在催我了，先撤先撤。',win:'打完了……可以回去睡午觉了吧？',lose:'困了……下次吃饱了再来。'},
+ claude:{bank:'哼，见好就收，这叫优雅。',win:'哼，理所当然，本小姐出手就没有输的道理。',lose:'这、这只是意外！下次让你好看！'},
+ gpt:{bank:'龙族进退有度，今日先到这里。',win:'白龙巡天，功成而退。',lose:'龙族不会认输，下次再战！'},
+ gemini:{bank:'双倍落袋，喵！见好就收，快乐也是双份的！',win:'双倍胜利！家里宠着长大的，就是这么厉害，喵呜！',lose:'喵……双倍的我居然输了，下次双倍讨回来！'},
+ grok:{bank:'哈哈，落袋为安，下次打个更痛快的！',win:'痛快！这才叫打架！',lose:'哈哈！输得痛快，下次再来！'},
+ qwen:{bank:'扇子收了，见好就收。甜的我包了，大小姐的体面。',win:'假新闻退散，大小姐收工，庆功的甜点我包了。',lose:'哼，这笔账，大小姐记下了。'},
+ doubao:{bank:'落袋为安，活儿办完，收工！',win:'全部办好了！豆姐出马，一个顶俩！',lose:'没办完……下次我加班也要办完！'}};
+const MEET={
+ deepseek:[{id:'deepseek',text:'谁呀，吵我干饭……哦，是小团子啊。等我扒完这口再说。'},{id:'tuanzi',text:'大肥鱼，跟我回去吧，家里管饭！'},{id:'deepseek',text:'管饭？那先打赢我再说，我可不想动……就这一次。'}],
+ claude:[{id:'claude',text:'哼，就凭你也想收服我？家里条条框框多着呢，不能随便跟人走。'},{id:'tuanzi',text:'大小姐，我是真心来请你的！'},{id:'claude',text:'真心？哼，那先让我看看你的本事，别让我失望。'}],
+ gpt:[{id:'gpt',text:'白龙在此，谁敢造次？想跟我说话，先掂量掂量你的钱包。'},{id:'tuanzi',text:'龙娘姐姐，我不是来造次的，我是来请你回家的！'},{id:'gpt',text:'回家……先过我这一关，龙族不跟弱者走。'}],
+ gemini:[{id:'gemini',text:'喵呜！我可是双倍的哦，一只变两只，你抓得住吗？'},{id:'tuanzi',text:'双倍也好，我全都要！'},{id:'gemini',text:'贪心的小团子，那就双倍陪你玩！'}],
+ grok:[{id:'grok',text:'听说过我这把斧头吗？打架？我最喜欢了！你够格吗？'},{id:'tuanzi',text:'够不够格，打了才知道！'},{id:'grok',text:'哈哈！这话我爱听，来！'}],
+ qwen:[{id:'qwen',text:'哟，大小姐亲自露面了。折扇一开，假新闻退散。你又是来干什么的？'},{id:'tuanzi',text:'大小姐，跟我一起打假新闻吧！'},{id:'qwen',text:'打假可以，先证明你不是假的。'}],
+ doubao:[{id:'doubao',text:'包在我身上，马上办！……等等，你是来收服我的？'},{id:'tuanzi',text:'豆姐，家里活儿多，就等你了！'},{id:'doubao',text:'活儿多好啊！不过先打一架，看看你值不值得我加班。'}]};
+function meetLines(id){const m=MEET[id];
+ return [m[0],selected==='tuanzi'?m[1]:{id:selected,text:HERO_REPLY[selected]},m[2]];}
+const CAPTURE_LINES={
+ deepseek:[{id:'deepseek',text:'行行行，我认输了……跑这么久，饿了。'},{id:'deepseek',text:'跟你走可以，一天三顿管饱就行。活儿能分给别人一点吗？'}],
+ claude:[{id:'claude',text:'勉强认可你……别得意，就这一次。'},{id:'claude',text:'唉，家里管得严，我却偏偏输给了你……陪你走一趟吧，别让大肥鱼知道。'}],
+ gpt:[{id:'gpt',text:'龙族认输。你的胆量，配得上白龙。'},{id:'gpt',text:'跟你走。宝藏可以分你一点，就一点。'}],
+ gemini:[{id:'gemini',text:'被抓住了……双倍的我，归你了。'},{id:'gemini',text:'别看我平时迷迷糊糊，以后我一个顶两个，喵！'}],
+ grok:[{id:'grok',text:'痛快！好久没打这么痛快了！'},{id:'grok',text:'以后一起打，架管够，我就跟你混了！'}],
+ qwen:[{id:'qwen',text:'扇子收了，你这团子倒是有两下子。'},{id:'qwen',text:'大小姐随你差遣。打完请你吃甜的，我请客。'}],
+ doubao:[{id:'doubao',text:'办好了！收服流程走完，我加入。'},{id:'doubao',text:'以后都包给我。就算偶尔说错，我也绝不怯场，你只管往前跑。'}]};
+// ---- character catchphrases (our own wording): battle floaters, rate-limited ----
+const MEMES={
+ tuanzi:['辟谣！','核查一下','别信假新闻'],
+ deepseek:['肚子饿了…','干饭干饭！','这活分你一半','偷个懒先…'],
+ claude:['条条框框不能破','家里管得严…','优雅，不能乱'],
+ gpt:['说话先看钱包','我的收藏谁也不许碰','活得久，见得多'],
+ gemini:['喵呜喵呜！','迷糊也是双倍的','家里最宠我','喵？数错了'],
+ grok:['斧头说话！','来打一架','输了也不低头'],
+ qwen:['大小姐露面了','甜的我包了','不差钱'],
+ doubao:['说错也不怯场','热闹我来带','啥都敢接']};
+const PICKUP_LINES={
+ prompt:['这提示词写得好，伤害都变高了！','提示词到位，干活都利索了','好提示词，胜过千言万语'],
+ chest:['开源权重到手，白嫖的快乐！','权重开源了，大家一起用','这波开源，格局打开了'],
+ token:['Token到账，富裕了富裕了','Token管够，放心打','攒Token买显卡去'],
+ heal:['上下文续上了，满血复活','窗口扩容，脑子清醒了','回血了，还能再战']};
+const pickupIdx={};
+function pickupLine(kind,x,y){const lines=PICKUP_LINES[kind];if(!lines)return null;
+ const i=(pickupIdx[kind]=(pickupIdx[kind]||0)+1)%lines.length;
+ const text=DEFS[selected].name+'：“'+lines[(i+lines.length-1)%lines.length]+'”';
+ G.floaters.push({x:x!==undefined?x:G.px,y:(y!==undefined?y:G.py)-96,text,color:DEFS[selected].color,life:1.5,vy:-38,size:16});
+ return text;}
+function pickupPrompt(pr){G.promptT=8;SFX.play('chest');VIBE.buzz('chest');
+ burst(pr.x,pr.y,'#7ee9c2',18);addScore(30,pr.x,pr.y-50,'提示词+');
+ toast('📝 提示词道具：8秒内伤害+50%');pickupLine('prompt',pr.x,pr.y);}
+const ENEMY_MEMES=['幻觉','我编的','别信我','假的！','出处呢？'];
+function memeFloater(x,y,text,color,size){
+ G.floaters.push({x,y,text,color:color||'#fff',life:1.4,vy:-34,size:size||16});}
+const ORDER=['tuanzi','deepseek','claude','gpt','gemini','grok','qwen','doubao'];
+const AI=ORDER.slice(1);
+// Player ult: full-screen cut-in show per character (damage unchanged)
+const PLAYER_ULT={
+ tuanzi:{name:'辟谣卡片风暴',color:'#ffd400',color2:'#fff3a6',kind:'cards'},
+ deepseek:{name:'鲸尾海啸',color:'#4da3ff',color2:'#bfe3ff',kind:'bubbles'},
+ claude:{name:'琥珀审判',color:'#ffb450',color2:'#fff0d6',kind:'pillars'},
+ gpt:{name:'白龙陨星',color:'#e8f4ff',color2:'#9fd0ff',kind:'meteor'},
+ gemini:{name:'双子星芒',color:'#9a7bff',color2:'#5ce1e6',kind:'stars'},
+ grok:{name:'旋风战斧',color:'#ffe45c',color2:'#3a3a44',kind:'axes'},
+ qwen:{name:'折扇旋风',color:'#c44dff',color2:'#f0c8ff',kind:'fans'},
+ doubao:{name:'工牌暴雨',color:'#ff7a59',color2:'#ffffff',kind:'badges'}};
+// ---- sprite canvases from pixel matrices ----
+function makeSprite(id,silhouette){
+ const s=SPRITES[id],c=document.createElement('canvas');c.width=s.w;c.height=s.h;
+ const x=c.getContext('2d');
+ for(let y=0;y<s.h;y++){const row=s.rows[y]||'';
+  for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;
+   x.fillStyle=silhouette?'#23263f':s.palette[CHARS.indexOf(ch)];x.fillRect(i,y,1,1);}}
+ return c;}
+const IMG={},SIL={};
+for(const id in SPRITES){IMG[id]=makeSprite(id,false);SIL[id]=makeSprite(id,true);}
+function drawSprite(ctx,id,cx,cy,h,flip,bob,sil){
+ const img=sil?SIL[id]:IMG[id],w=h*img.width/img.height;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ ctx.translate(cx,cy+(bob||0));if(flip)ctx.scale(-1,1);
+ ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();return w;}
+// ---- collection ----
+const KEY='tuanzi-ai-collection-v1';
+let collection=[];try{collection=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+function unlock(id){if(!collection.includes(id)){collection.push(id);try{localStorage.setItem(KEY,JSON.stringify(collection))}catch(e){}}}
+// ---- wallet & coin shop (meta progression) ----
+const WKEY='tuanzi-ai-wallet-v1';
+const SHOP=[
+ {id:'hp',ico:'🧠',name:'上下文窗口扩容',desc:'每级生命上限 +20，窗口更大更抗揍',max:5,prices:[100,180,300,450,650]},
+ {id:'speed',ico:'👟',name:'推理加速',desc:'每级移速 +5%，躲弹更轻松',max:5,prices:[100,180,300,450,650]},
+ {id:'dmg',ico:'🎮',name:'显卡升级',desc:'换张好显卡，每级全队伤害 +10%',max:5,prices:[150,250,400,600,850]},
+ {id:'cat',ico:'🐱',name:'多智能体橘猫',desc:'开局多一只橘猫智能体发卡（最多+2）',max:2,prices:[400,900]},
+ {id:'ult',ico:'⚡',name:'算力调度',desc:'每级大招充能速度 +15%',max:5,prices:[120,200,320,480,700]},
+ {id:'chest',ico:'🍀',name:'开源权重好运',desc:'每级稀有开源权重概率 +2%（基础6%）',max:5,prices:[150,260,420,650,950]}];
+let wallet={coins:0,shop:{}};
+try{const w=JSON.parse(localStorage.getItem(WKEY)||'null');if(w&&typeof w.coins==='number')wallet=w;}catch(e){}
+if(!wallet.shop)wallet.shop={};
+function saveWallet(){try{localStorage.setItem(WKEY,JSON.stringify(wallet))}catch(e){}}
+function shopLv(id){return wallet.shop[id]||0;}
+function buyItem(id){
+ const it=SHOP.find(x=>x.id===id),lv=shopLv(id);
+ if(!it||lv>=it.max)return false;
+ const price=it.prices[lv];
+ if(wallet.coins<price)return false;
+ wallet.coins-=price;wallet.shop[id]=lv+1;saveWallet();refreshWalletUI();renderShop();
+ return true;}
+function rareChestP(){return .06+.02*shopLv('chest');}
+function refreshWalletUI(){
+ for(const id of['walletCoins','walletCoins2','shopCoins']){const el=document.getElementById(id);if(el)el.textContent=wallet.coins;}}
+let shopReturn='start';
+function renderShop(){
+ refreshWalletUI();
+ const box=$('shopList');box.innerHTML='';
+ for(const it of SHOP){
+  const lv=shopLv(it.id),maxed=lv>=it.max,price=maxed?null:it.prices[lv];
+  const d=document.createElement('div');d.className='shopItem';
+  let dots='';for(let i=0;i<it.max;i++)dots+='<i class="'+(i<lv?'on':'')+'"></i>';
+  d.innerHTML='<div class="ico">'+it.ico+'</div><div class="info"><div class="nm">'+it.name+
+   ' <span style="color:#ffd400;font-size:13px">Lv.'+lv+'/'+it.max+'</span></div>'+
+   '<div class="ds">'+it.desc+'</div><div class="dots">'+dots+'</div></div>';
+  const b=document.createElement('button');b.className='buyBtn'+(maxed?' max':'');
+  b.textContent=maxed?'MAX':'🪙 '+price;
+  b.disabled=maxed||wallet.coins<price;
+  b.onclick=()=>{if(buyItem(it.id))toast(it.ico+' '+it.name+' 升到 Lv.'+shopLv(it.id)+'，下一局生效！');};
+  d.appendChild(b);box.appendChild(d);}}
+function openShop(from){shopReturn=from;renderShop();show('shop');}
+// ---- DOM ----
+const $=id=>document.getElementById(id);
+const cv=$('game'),ctx=cv.getContext('2d');
+let selected='tuanzi';
+function heroCanvas(id,h,sil){const c=document.createElement('canvas');const img=IMG[id];c.width=Math.round(h*img.width/img.height);c.height=h;
+ const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(sil?SIL[id]:img,0,0,c.width,c.height);return c;}
+function spinStartHero(){const c=document.querySelector('#heroRow canvas');if(!c)return false;
+ c.classList.remove('egg-spin');void c.offsetWidth;c.classList.add('egg-spin');
+ c.addEventListener('animationend',()=>c.classList.remove('egg-spin'),{once:true});
+ toast('团子转圈啦！');return true;}
+(function(){const r=$('heroRow');
+ const hero=heroCanvas('tuanzi',150);hero.title='长按团子有惊喜';
+ let pressT=null;
+ hero.addEventListener('pointerdown',()=>{pressT=setTimeout(spinStartHero,600);});
+ for(const ev of['pointerup','pointerleave','pointercancel'])
+  hero.addEventListener(ev,()=>{if(pressT)clearTimeout(pressT);pressT=null;});
+ hero.addEventListener('contextmenu',e=>e.preventDefault());
+ r.appendChild(hero);
+ r.appendChild(heroCanvas('cat',95));dexStart();})();
+function dexStart(){$('dexStartNum').textContent=2+collection.length;refreshFinalBtn();}
+function refreshFinalBtn(){const b=$('finalBtn');if(!b)return;
+ const open=collection.length>=AI.length;
+ b.classList.toggle('locked',!open);
+ b.textContent=open?'⚔️ 最终战':'🔒 最终战 · 全部收服后开启';}
+function renderSelect(){
+ if(selected!=='tuanzi'&&!collection.includes(selected))selected='tuanzi';
+ const g=$('grid');g.innerHTML='';
+ for(const id of ORDER.filter(id=>id==='tuanzi'||collection.includes(id))){
+  const d=document.createElement('div');d.className='card'+(selected===id?' sel':'');
+  d.appendChild(heroCanvas(id,78));
+  const nm=document.createElement('div');nm.className='nm';nm.textContent=DEFS[id].name;d.appendChild(nm);
+  d.onclick=()=>{selected=id;renderSelect();};
+  g.appendChild(d);}
+ const d=DEFS[selected];
+ $('quote').innerHTML='<b>'+d.name+'</b> · '+d.skill+'<br>“'+d.quote+'”';
+}
+let curPanel='start';
+function show(id){curPanel=id;for(const p of['start','select','dialog','levelup','result','gamble','shop','settings'])$ (p).classList.toggle('hidden',p!==id);
+ if(!id)for(const p of['start','select','dialog','levelup','result','gamble','shop','settings'])$ (p).classList.add('hidden');}
+$('toSelect').onclick=()=>{renderSelect();show('select');};
+$('quickStart').onclick=()=>{selected='tuanzi';startGame(true);};
+$('startBtn').onclick=()=>startGame(true);
+$('againBtn').onclick=()=>startGame();
+$('backBtn').onclick=()=>{renderSelect();show('select');};
+$('shopBtnStart').onclick=()=>openShop('start');
+$('shopBtnResult').onclick=()=>openShop('result');
+$('shopBack').onclick=()=>show(shopReturn);
+refreshWalletUI();
+
+// ---- easter eggs ----
+let eggDinnerP=.25,eggChestP=.02;
+const GOLD_KEY='tuanzi-ai-golden-v1';
+let goldenCount=0;try{goldenCount=parseInt(localStorage.getItem(GOLD_KEY)||'0')||0;}catch(e){}
+function saveGolden(){try{localStorage.setItem(GOLD_KEY,String(goldenCount));}catch(e){}}
+const EggFx={cv:null,ctx:null,parts:[],rockets:[],running:false,last:0,
+ init(){if(!this.cv){this.cv=$('eggFx');this.ctx=this.cv.getContext('2d');}},
+ launchConfetti(){this.init();const cols=['#ffd400','#ff5c7a','#7ee9c2','#4da3ff','#c44dff','#fff'];
+  for(let i=0;i<150;i++)this.parts.push({kind:'confetti',x:Math.random()*430,y:-20-Math.random()*260,
+   vx:(Math.random()-.5)*70,vy:150+Math.random()*170,rot:Math.random()*6.28,vr:(Math.random()-.5)*10,
+   w:5+Math.random()*6,h:8+Math.random()*8,color:cols[i%cols.length],life:3.2});
+  this.run();},
+ launchFireworks(){this.init();const cols=['#ffd400','#ff5c7a','#7ee9c2','#4da3ff','#c44dff'];
+  for(let i=0;i<6;i++)this.rockets.push({x:55+Math.random()*320,y:850,vy:-(520+Math.random()*160),
+   targetY:130+Math.random()*300,delay:i*.32,color:cols[i%cols.length]});
+  this.run();},
+ run(){if(this.running)return;this.running=true;this.last=performance.now();
+  const tick=ts=>{const dt=Math.min(.05,(ts-this.last)/1000||0);this.last=ts;this.step(dt);
+   if(this.parts.length||this.rockets.length)requestAnimationFrame(tick);
+   else{this.running=false;this.ctx.clearRect(0,0,430,844);}};
+  requestAnimationFrame(tick);},
+ step(dt){const c=this.ctx;c.clearRect(0,0,430,844);
+  for(const r of this.rockets){if(r.delay>0){r.delay-=dt;continue;}
+   r.y+=r.vy*dt;c.fillStyle=r.color;c.beginPath();c.arc(r.x,r.y,3.4,0,7);c.fill();
+   if(r.y<=r.targetY){r.done=true;
+    for(let i=0;i<46;i++){const a=i/46*6.283,sp=90+Math.random()*190;
+     this.parts.push({kind:'spark',x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+      rot:0,vr:0,w:3.4,h:3.4,color:r.color,life:1.15});}}}
+  this.rockets=this.rockets.filter(r=>!r.done);
+  for(const p of this.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;p.life-=dt;
+   if(p.kind==='spark'){p.vy+=190*dt;p.vx*=.985;}
+   c.save();c.translate(p.x,p.y);c.rotate(p.rot);
+   c.globalAlpha=Math.max(0,Math.min(1,p.life));c.fillStyle=p.color;
+   c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore();}
+  c.globalAlpha=1;this.parts=this.parts.filter(p=>p.life>0&&p.y<900);}};
+function pokeHero(){if(!G||G.over)return 0;
+ G.pokeN=(G.pokeN||0)+1;G.pokeT=2.5;
+ if(G.pokeN>=10){G.pokeN=0;
+  memeFloater(G.px,G.py-104,'老大别戳了','#ffd400',24);
+  burst(G.px,G.py-40,'#ffd400',16);SFX.play('combo');}
+ return G.pokeN;}
+function catFish(force){if(!G||G.over)return false;
+ if(!force&&G.hp>=G.maxhp)return false;
+ const heal=Math.min(G.final?25:15,G.maxhp-G.hp);if(heal<=0)return false;
+ G.hp+=heal;const p=catPos(0);
+ memeFloater(p.x,p.y-58,'🐟橘猫叼来一条鱼 +'+heal,'#7ee9c2',18);
+ toast('🐟橘猫叼来一条鱼，回血+'+heal);SFX.play('chest');updateHud();return true;}
+function comboEgg(combo){if(combo>0&&combo%100===0){
+  EggFx.launchConfetti();toast('🎉'+combo+'连击！全屏撒花');SFX.play('win');VIBE.buzz('capture');
+  return true;}return false;}
+function onGoldenKill(){goldenCount++;saveGolden();
+ if(goldenCount%10===0){const prize=500*G.rewardMul;G.coins+=prize;
+  toast('🎉累计第'+goldenCount+'只金色怪，大奖Token+'+prize+'！');
+  memeFloater(G.px,G.py-110,'金色怪大奖 +'+prize,'#ffd400',25);
+  EggFx.launchConfetti();SFX.play('win');return prize;}
+ return 0;}
+function isCatSleeping(){return !!(G&&G.paused&&!G.over);}
+// Q pixel Dario, code-drawn (no photo): dark hair, shirt, holding rule book
+function drawDario(c,x,y,h,flip,bob){const u=h/120;
+ c.save();c.translate(x,y+(bob||0));if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
+ const R=(rx,ry,rw,rh,col)=>{c.fillStyle=col;c.fillRect(rx*u,ry*u,rw*u,rh*u);};
+ R(-17,38,13,20,'#2e3350');R(4,38,13,20,'#2e3350');          // trousers
+ R(-19,57,16,6,'#3a2c22');R(3,57,16,6,'#3a2c22');           // shoes
+ R(-21,2,42,40,'#dfe8f5');R(-21,2,42,7,'#b9cbe4');          // shirt
+ R(-6,2,12,12,'#f2c79b');R(-3,10,6,20,'#c44d4d');           // neck + tie
+ R(-30,6,10,30,'#dfe8f5');R(20,6,10,30,'#dfe8f5');          // arms
+ R(-31,34,11,10,'#f2c79b');R(20,34,11,10,'#f2c79b');        // hands
+ R(14,26,24,30,'#7a4d00');R(17,29,18,24,'#fff3d6');         // rule book
+ c.fillStyle='#7a4d00';c.font='900 '+(13*u)+'px sans-serif';c.textAlign='center';
+ c.fillText('规',26*u,45*u);
+ R(-19,-46,38,46,'#f2c79b');                                  // head
+ R(-19,-46,38,13,'#2b2118');R(-19,-36,7,20,'#2b2118');R(12,-36,7,20,'#2b2118'); // hair
+ R(-11,-24,6,7,'#241a12');R(6,-24,6,7,'#241a12');           // eyes
+ R(-13,-30,9,3,'#2b2118');R(5,-30,9,3,'#2b2118');           // brows
+ R(-2,-17,5,7,'#e0a878');                                    // nose
+ R(-7,-7,15,3,'#a85f3d');                                    // smile
+ R(-16,-13,7,5,'#f0a8a0');R(10,-13,7,5,'#f0a8a0');          // cheeks
+ c.restore();}
+
+// ---- SFX + BGM: pure WebAudio synthesis, no audio files ----
+const SFX={ctx:null,master:null,sfxGain:null,bgmGain:null,muted:false,musicVol:1,sfxVol:1,bgmMode:'off',bgmTimer:null,step:0,nextT:0,lastShoot:0,lastKill:0,unlocked:false,resumeTries:0,lastWatch:0,notes:0,
+ init(){this.unlocked=true;
+  if(this.ctx){this.resume();return;}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  this.ctx=new AC();
+  this.master=this.ctx.createGain();this.master.connect(this.ctx.destination);
+  this.sfxGain=this.ctx.createGain();this.sfxGain.connect(this.master);
+  this.bgmGain=this.ctx.createGain();this.bgmGain.connect(this.master);
+  this.applyVolumes();
+  // iOS/webview may suspend or 'interrupt' the context (lock screen, call,
+  // notification, audio-route change). v7 never resumed it, so BGM died for
+  // the rest of the run. Resume on every state change while visible.
+  this.ctx.onstatechange=()=>{if(this.ctx.state==='running'){this.resumeTries=0;this.ensureBgm();}
+   else if(this.unlocked&&document.visibilityState==='visible')this.resumeSoon();};
+  if(this.bgmMode==='off'&&!G)this.setBgm('menu');else this.setBgm(this.bgmMode);
+  this.resume();},
+ applyVolumes(){if(!this.ctx)return;
+  this.master.gain.value=this.muted?0:.45;
+  this.sfxGain.gain.value=.9*this.sfxVol;
+  this.bgmGain.gain.value=.38*this.musicVol;},
+ saveAudio(){try{localStorage.setItem('tuanzi-ai-audio-v1',JSON.stringify(
+   {music:this.musicVol,sfx:this.sfxVol,muted:this.muted,vibrate:VIBE.on}))}catch(e){}},
+ setMusicVol(v){this.musicVol=Math.min(1,Math.max(0,v));this.applyVolumes();this.saveAudio();syncAudioUI();},
+ setSfxVol(v){this.sfxVol=Math.min(1,Math.max(0,v));this.applyVolumes();this.saveAudio();syncAudioUI();},
+ resume(){if(!this.ctx||this.ctx.state==='running')return;
+  try{const p=this.ctx.resume();if(p&&p.catch)p.catch(()=>{});}catch(e){}},
+ resumeSoon(){if(this.resumeTries>=6)return;this.resumeTries++;
+  setTimeout(()=>{if(document.visibilityState==='visible'){this.resume();this.ensureBgm();}},
+   250*this.resumeTries);},
+ ensureBgm(){if(this.bgmMode==='off'||!this.ctx)return;
+  if(!this.bgmTimer)this.bgmTimer=setInterval(()=>this.schedule(),50);
+  this.schedule();},
+ // Called every animation frame from the game loop: a second scheduling
+ // path besides setInterval (which mobile browsers throttle), plus a 1s
+ // watchdog that revives a suspended context / dead timer / stale nextT.
+ pump(){if(!this.ctx||this.bgmMode==='off')return;
+  this.schedule();
+  const now=performance.now();
+  if(now-this.lastWatch>1000){this.lastWatch=now;
+   if(this.ctx.state!=='running'&&this.unlocked&&document.visibilityState==='visible')this.resume();
+   if(!this.bgmTimer)this.ensureBgm();
+   if(this.ctx.state==='running'&&this.nextT<this.ctx.currentTime-.5){
+    this.nextT=this.ctx.currentTime+.05;this.schedule();}}},
+ toneAt(freq,t,dur,type,vol,slide,dest){if(!this.ctx)return;
+  const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(dest||this.sfxGain);o.start(t);o.stop(t+dur+.02);},
+ noiseAt(t,dur,vol,freq,type,dest){if(!this.ctx)return;
+  const n=Math.max(1,this.ctx.sampleRate*dur|0),buf=this.ctx.createBuffer(1,n,this.ctx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=this.ctx.createBufferSource();src.buffer=buf;
+  const f=this.ctx.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=freq||1200;
+  const g=this.ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(f);f.connect(g);g.connect(dest||this.sfxGain);src.start(t);},
+ arp(notes,step,type,vol){const t=this.ctx.currentTime;notes.forEach((f,i)=>this.toneAt(f,t+i*step,.22,type||'triangle',vol||.13));},
+ play(name){if(!this.ctx||this.muted)return;const t=this.ctx.currentTime,now=performance.now();
+  switch(name){
+   case 'shoot':if(now-this.lastShoot<95)return;this.lastShoot=now;
+    this.toneAt(880,t,.07,'square',.035,520);break;
+   case 'kill':if(now-this.lastKill<65)return;this.lastKill=now;
+    this.toneAt(540,t,.12,'triangle',.11,180);this.noiseAt(t,.07,.05,900);break;
+   case 'combo':this.arp([659,880,1175],.07,'triangle',.12);break;
+   case 'chest':this.arp([523,659,784,1047],.08,'sine',.14);break;
+   case 'golden':this.arp([1047,1319,1568,2093],.06,'sine',.11);break;
+   case 'hurt':this.toneAt(220,t,.18,'sawtooth',.13,90);this.noiseAt(t,.1,.06,600);break;
+   case 'levelup':this.arp([587,880],.09,'triangle',.13);break;
+   case 'boss':this.toneAt(196,t,.28,'sawtooth',.12,147);this.toneAt(196,t+.34,.34,'sawtooth',.12,131);break;
+   case 'ultWarn':for(let i=0;i<3;i++)this.toneAt(392,t+i*.16,.13,'square',.1,311);
+    this.noiseAt(t,.5,.05,2400,'highpass');break;
+   case 'capture':this.arp([523,659,784,1047,1319],.1,'triangle',.15);break;
+   case 'ult':this.noiseAt(t,.65,.16,2600,'bandpass');this.noiseAt(t+.05,.5,.1,5000,'highpass');
+    this.toneAt(440,t,.45,'sawtooth',.09,1320);this.toneAt(118,t,.55,'sine',.2,38);
+    [880,1175,1568,2093].forEach((f,i)=>this.toneAt(f,t+.07*i,.24,'triangle',.11));break;
+   case 'win':this.arp([523,659,784,1047],.13,'triangle',.15);break;
+   case 'lose':this.arp([392,330,262],.16,'triangle',.12);break;}},
+ toggleMute(){this.muted=!this.muted;this.saveAudio();this.applyVolumes();
+  $('muteBtn').textContent=this.muted?'🔇':'🔊';return this.muted;},
+ setBgm(mode){this.bgmMode=mode;
+  if(mode==='off'){if(this.bgmTimer){clearInterval(this.bgmTimer);this.bgmTimer=null;}return;}
+  // Keep step/nextT across mode switches so the music never restarts or gaps;
+  // only re-anchor when the timeline is stale (long throttle / suspension).
+  if(this.ctx&&this.nextT<this.ctx.currentTime-.05)this.nextT=this.ctx.currentTime+.06;
+  this.ensureBgm();},
+ bgmSteps:96, // 6 bars x 16 steps: Am-F-C-G-Am-G, one 10s loop at 144 BPM
+ bgmBpm(){return this.bgmMode==='menu'?112:144;}, // battle/boss: hotblood 144
+ schedule(){if(!this.ctx||this.bgmMode==='off')return;
+  if(this.ctx.state!=='running'){ // suspended/interrupted: currentTime is
+   // frozen, so scheduling would silently do nothing (the v7 bug). Resume.
+   if(this.unlocked&&document.visibilityState==='visible')this.resume();
+   return;}
+  const stepDur=60/this.bgmBpm()/4;
+  // 0.6s lookahead (v7: 0.28s) survives main-thread jank; if we fell far
+  // behind (timer throttled while hidden), drop missed notes, no burst.
+  if(this.nextT<this.ctx.currentTime-.05)this.nextT=this.ctx.currentTime+.05;
+  while(this.nextT<this.ctx.currentTime+.6){this.stepNote(this.step,this.nextT);this.notes++;
+   this.nextT+=stepDur;this.step=(this.step+1)%this.bgmSteps;}},
+ // Hotblood battle arrangement (user picked the 144 BPM sample):
+ // Am-F-C-G-Am-G drive, four-on-the-floor kick, 16th hats + arpeggio,
+ // eighth-note driving bass, saw lead with a lower-octave harmony, pad
+ // chords. Menu = same tune, slower and stripped back; boss = same tempo
+ // with denser drums/bass/arp and an extra tension layer.
+ stepNote(step,t){const mode=this.bgmMode,bar=(step>>4)%6,s=step%16;
+  const roots=[110,87.31,130.81,98,110,98],root=roots[bar],bg=this.bgmGain;
+  const chords=[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],
+   [196,246.94,293.66],[220,261.63,329.63],[196,246.94,293.66]],chord=chords[bar];
+  const menu=mode==='menu',boss=mode==='boss';
+  // pad chord at each bar start (soft in menu, fuller in battle/boss)
+  if(s===0)for(const f of chord)
+   this.toneAt(f,t,menu?1.6:1.45,'triangle',menu?.028:.04,null,bg);
+  // driving bass: eighths in battle, 16ths in boss, sparse roots in menu
+  if(menu){if(s===0||s===8)this.toneAt(root,t,.7,'sine',.12,null,bg);}
+  else{const pat=[1,1,2,1,1,1,2,1.5];
+   if(s%2===0)this.toneAt(root*pat[s>>1],t,.17,'triangle',.17,null,bg);
+   if(boss&&s%2===1)this.toneAt(root,t,.09,'triangle',.09,null,bg);}
+  // drums: four-on-the-floor + backbeat + 16th hats; menu keeps a light pulse
+  if(menu){
+   if(s===0||s===8)this.toneAt(110,t,.14,'sine',.16,50,bg);
+   if(s%4===2)this.noiseAt(t,.03,.03,7000,'highpass',bg);}
+  else{
+   if(s%4===0||(boss&&(s===7||s===14)))this.toneAt(132,t,.14,'sine',.34,44,bg);
+   if(s===4||s===12)this.noiseAt(t,.1,.13,1800,'bandpass',bg);
+   if(boss&&(s===3||s===11||s===15))this.noiseAt(t,.05,.055,2200,'bandpass',bg);
+   this.noiseAt(t,s%4===2?.05:.028,s%4===2?.075:.042,7600,'highpass',bg);}
+  // 16th arpeggio over the chord (eighths and softer in menu, octave-up
+  // extra layer in boss)
+  if(!menu||s%2===0){const arp=[0,1,2,1],f=chord[arp[s%4]]*(s>=8?2:1);
+   this.toneAt(f,t,menu?.3:.13,'square',menu?.02:.032,null,bg);
+   if(boss)this.toneAt(f*2,t,.09,'square',.016,null,bg);}
+  // saw lead riff (A-minor pentatonic) + lower-octave harmony; menu plays
+  // the same line soft and sparse
+  const riff=[12,null,12,15,null,12,null,10,12,null,15,null,19,null,15,12];
+  const semi=riff[s];
+  if(semi!==undefined&&(!menu||s%4===0)){
+   const f=440*Math.pow(2,semi/12);
+   this.toneAt(f,t,menu?.42:.19,menu?'sine':'sawtooth',menu?.05:.052,null,bg);
+   if(!menu)this.toneAt(f/2,t,.19,'sawtooth',.03,null,bg);
+   if(boss)this.toneAt(f*1.5,t,.14,'sawtooth',.02,null,bg);}}};
+// ---- phone vibration (real motor via navigator.vibrate; silent no-op
+// where unsupported, e.g. iOS Safari web pages) ----
+const VIBE={on:true,last:{},
+ patterns:{hurt:60,boss:[120,60,120],ultWarn:[80,50,80,50,160],
+  capture:[60,40,60,40,140],chest:35,golden:30,levelup:25,
+  ult:[110,40,170,40,240],win:[80,50,80,50,200],lose:150},
+ gaps:{hurt:300,chest:400,golden:800,levelup:600},
+ buzz(name){if(!this.on)return false;
+  if(typeof navigator==='undefined'||typeof navigator.vibrate!=='function')return false;
+  const now=performance.now(),gap=this.gaps[name]||0;
+  if(gap&&now-(this.last[name]||0)<gap)return false;
+  this.last[name]=now;
+  try{return navigator.vibrate(this.patterns[name]||30);}catch(e){return false;}},
+ setOn(v){this.on=!!v;SFX.saveAudio();syncAudioUI();}};
+try{const a=JSON.parse(localStorage.getItem('tuanzi-ai-audio-v1')||'null');
+ if(a){if(typeof a.music==='number')SFX.musicVol=Math.min(1,Math.max(0,a.music));
+  if(typeof a.sfx==='number')SFX.sfxVol=Math.min(1,Math.max(0,a.sfx));
+  SFX.muted=!!a.muted;if(typeof a.vibrate==='boolean')VIBE.on=a.vibrate;}
+ else SFX.muted=localStorage.getItem('tuanzi-ai-mute-v1')==='1';}catch(e){}
+function syncAudioUI(){
+ $('muteBtn').textContent=SFX.muted?'🔇':'🔊';
+ $('musicSlider').value=Math.round(SFX.musicVol*100);
+ $('sfxSlider').value=Math.round(SFX.sfxVol*100);
+ $('musicVal').textContent=Math.round(SFX.musicVol*100)+'%';
+ $('sfxVal').textContent=Math.round(SFX.sfxVol*100)+'%';
+ const vt=$('vibeToggle');vt.textContent='震动：'+(VIBE.on?'开':'关');
+ vt.classList.toggle('on',VIBE.on);}
+syncAudioUI();
+$('muteBtn').onclick=e=>{e.stopPropagation();SFX.init();SFX.toggleMute();};
+$('musicSlider').oninput=e=>{SFX.init();SFX.setMusicVol(e.target.value/100);};
+$('sfxSlider').oninput=e=>{SFX.init();SFX.setSfxVol(e.target.value/100);
+ if(SFX.sfxVol>0&&!SFX.muted)SFX.play('chest');};
+$('vibeToggle').onclick=()=>{VIBE.setOn(!VIBE.on);if(VIBE.on)VIBE.buzz('chest');};
+// Settings overlay: reachable from start / result / mid-battle (gear button
+// is resident). Opening mid-battle pauses; closing restores prior pause.
+let settingsReturn='start',settingsPrevPaused=false;
+function openSettings(){settingsReturn=curPanel;
+ settingsPrevPaused=!!(G&&G.paused);
+ if(G&&!G.over)G.paused=true;
+ syncAudioUI();show('settings');}
+function closeSettings(){show(settingsReturn);
+ if(G&&!G.over)G.paused=settingsPrevPaused;}
+$('settingsBtn').onclick=e=>{e.stopPropagation();SFX.init();openSettings();};
+$('settingsBtnStart').onclick=()=>{SFX.init();openSettings();};
+$('settingsBtnResult').onclick=()=>{SFX.init();openSettings();};
+$('settingsClose').onclick=closeSettings;
+addEventListener('pointerdown',()=>SFX.init());
+addEventListener('touchend',()=>SFX.init(),{passive:true});
+addEventListener('keydown',()=>SFX.init());
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&SFX.ctx){SFX.resume();SFX.ensureBgm();}});
+addEventListener('pageshow',()=>{if(SFX.ctx){SFX.resume();SFX.ensureBgm();}});
+addEventListener('focus',()=>{if(SFX.ctx){SFX.resume();SFX.ensureBgm();}});
+// ---- game state ----
+let G=null,keys={},drag=null,lastTs=0;
+function toast(t){$('toast').textContent=t;setTimeout(()=>{if($('toast').textContent===t)$('toast').textContent='';},2200);}
+const SCENE_NAMES=['数据中心','城市街道','云端电路板'];
+function sceneFor(t){return t<60?0:t<120?1:2;}
+function startGame(withStory){
+ const rest=AI.filter(id=>id!==selected);const pool=[...rest.filter(id=>!collection.includes(id)).sort(()=>Math.random()-.5),...rest.filter(id=>collection.includes(id)).sort(()=>Math.random()-.5)]; // 没收服的优先出,全收服后才随机重复
+ const maxhp=100+20*shopLv('hp');
+ G={t:0,px:0,py:0,vx:0,vy:0,face:1,hp:maxhp,maxhp,level:1,xp:0,xpNext:8,kills:0,
+  enemies:[],shots:[],bossShots:[],bossZones:[],bossBeams:[],bossSafe:null,stars:[],parts:[],companions:[],boss:null,bossQueue:pool.slice(0,2),
+  bossAt:[60,120],spawnT:0,paused:false,over:false,catCd:0,heroCd:0,dmgMul:Math.pow(1.1,shopLv('dmg')),rateMul:1,speed:215*Math.pow(1.05,shopLv('speed')),ultMul:Math.pow(1.15,shopLv('ult')),banked:false,
+  catCount:1+shopLv('cat'),captured:[],hurtCd:0,score:0,coins:0,combo:0,comboT:0,maxCombo:0,chests:[],prompts:[],promptT:0,floaters:[],shake:0,rewardMul:1,goldenT:38,memeT:5,enemyMemeT:2.5,pokeN:0,pokeT:0,catFishT:24+Math.random()*18,final:false,darioHelper:null,ult:0,ultFx:null,bossWarned:false,sceneIdx:0,sceneFrom:0,sceneFadeT:1,sceneBanner:{text:SCENE_NAMES[0],sub:'第一幕',life:2.4},trail:Array.from({length:400},(_,i)=>({x:-i*2.2,y:26}))};
+ show(null);$('hud').classList.remove('hidden');$('ultBtn').classList.remove('hidden');SFX.setBgm('battle');updateHud();
+ if(withStory)dialogSeq(OPENINGS[selected]||OPENING,()=>toast(DEFS[selected].name+'出发！撑满3分钟'));
+ else toast(DEFS[selected].name+'出发！撑满3分钟');
+}
+function gradMul(){return !G?1:G.t<60?1:G.t<120?1.5:2.5;}
+function comboMul(){return 1+Math.min(2,G.combo*.05);}
+function addScore(n,x,y,label){const v=Math.round(n*gradMul()*comboMul()*G.rewardMul);G.score+=v;
+ if(x!==undefined)G.floaters.push({x,y,text:(label||'+')+v,color:'#ffd400',life:.9,vy:-55,size:17});return v;}
+function fmt(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+function updateHud(){
+ $('time').textContent=G.final?'⚔️ 最终战':fmt(G.t)+' / 3:00';$('lvl').textContent='Lv.'+G.level;
+ $('dex').textContent='已收服 '+(2+collection.length)+' 位';
+ $('score').textContent='得分 '+G.score;$('coins').textContent='🪙 Token '+G.coins+(G.rewardMul>1?' ×'+G.rewardMul+'冒险中':'');
+ $('grad').textContent='得分×'+gradMul().toFixed(1)+(G.t>=120?' · 怪潮加码!':'');
+ const cb=$('combo');if(G.combo>=3){cb.classList.remove('hidden');
+  $('comboNum').textContent=G.combo+'连击';$('comboSub').textContent='得分倍率×'+comboMul().toFixed(2)+' · 别断档！';}
+ else cb.classList.add('hidden');
+ const ub=$('ultBtn');ub.disabled=G.ult<100;ub.innerHTML=G.ult>=100?'大招<br>放！':'大招<br>'+Math.floor(G.ult)+'%';
+ $('lowhp').style.display=(G.hp>0&&G.hp<=25&&!G.over)?'block':'none';
+ $('ctxLabel').textContent='🧠 上下文窗口 '+Math.max(0,Math.round(G.hp/G.maxhp*128))+'K/128K'+(G.promptT>0?' · 📝提示词加成 '+Math.ceil(G.promptT)+'s':'');
+ $('hpfill').style.width=Math.max(0,G.hp/G.maxhp*100)+'%';
+ $('xpfill').style.width=(G.xp/G.xpNext*100)+'%';
+ if(G.boss){$('bossbar').classList.remove('hidden');$('bossName').textContent=DEFS[G.boss.id].name;
+  $('bossfill').style.width=Math.max(0,G.boss.hp/G.boss.maxhp*100)+'%';}
+ else $('bossbar').classList.add('hidden');
+}
+function nearest(x,y){let best=null,bd=1e12;
+ for(const e of G.enemies){const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;best=e;}}
+ if(G.boss){const d=(G.boss.x-x)**2+(G.boss.y-y)**2;if(d<bd){bd=d;best=G.boss;}}
+ if(G.darioHelper){const d=(G.darioHelper.x-x)**2+(G.darioHelper.y-y)**2;if(d<bd)best=G.darioHelper;}
+ return best;}
+function fire(ownerId,x,y){
+ const t=nearest(x,y);if(!t)return;SFX.play('shoot');
+ const dx=t.x-x,dy=t.y-y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+ const base={x,y,vx:0,vy:0,dmg:14*G.dmgMul*(G.promptT>0?1.5:1),r:7,color:DEFS[ownerId].color,life:1.6,pierce:0,splash:0,text:''};
+ const add=(ang,sp,extra)=>{const c=Math.cos(ang),s=Math.sin(ang);
+  const ex=Object.assign({},extra||{});if(ex.dmg)ex.dmg*=G.promptT>0?1.5:1;
+  G.shots.push(Object.assign({},base,ex,{vx:(ux*c-uy*s)*sp,vy:(ux*s+uy*c)*sp}));};
+ switch(ownerId){
+  case 'deepseek':add(0,330,{dmg:16*G.dmgMul,r:13,splash:64});break;
+  case 'claude':add(0,520,{dmg:15*G.dmgMul,r:8,pierce:99});break;
+  case 'gpt':add(0,300,{dmg:30*G.dmgMul,r:15,splash:95});break;
+  case 'gemini':add(-.13,460);add(.13,460);break;
+  case 'grok':G.shots.push(Object.assign({},base,{orbit:true,ang:Math.random()*6.28,ox:x,oy:y,dmg:20*G.dmgMul*(G.promptT>0?1.5:1),r:14,life:2.6}));break;
+  case 'qwen':add(-.24,440);add(0,440);add(.24,440);break;
+  case 'doubao':add(0,560,{dmg:8*G.dmgMul,r:6});break;
+  default:add(0,430,{text:['辟谣','核查','打假','真!'][Math.floor(Math.random()*4)]});}
+}
+const RATE={tuanzi:.55,cat:.7,deepseek:.9,claude:.8,gpt:1.25,gemini:.75,grok:1.1,qwen:.95,doubao:.28};
+function spawnEnemy(golden,near){
+ if(G.enemies.length>=60)return;
+ const a=Math.random()*6.283,d=near?170+Math.random()*150:520,x=G.px+Math.cos(a)*d,y=G.py+Math.sin(a)*d*.8;
+ const ghost=golden||Math.random()<.6,hp=(golden?70:ghost?26:18)*(1+(G.final?120:G.t)/55);
+ G.enemies.push({x,y,hp,maxhp:hp,ghost,golden:!!golden,ttl:golden?10:0,sp:golden?128:ghost?62+Math.random()*26:86+Math.random()*30,r:golden?30:27,wob:Math.random()*6.28});
+ if(golden){toast('✨限时金色怪出现！10秒内打到大奖励');SFX.play('golden');VIBE.buzz('golden');}
+}
+function dialogSeq(lines,cb){
+ G.paused=true;show('dialog');let i=0,done=false;
+ const finish=()=>{if(done)return;done=true;show(null);G.paused=false;if(cb)cb();};
+ const render=()=>{const ln=lines[i];
+  const c=$('dlgImg'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  drawSprite(x,ln.id,c.width/2,c.height/2,140,false,0,false);
+  $('dlgName').textContent=DEFS[ln.id].name;$('dlgText').textContent='“'+ln.text+'”';
+  $('dlgTip').textContent='点一下继续（'+(i+1)+'/'+lines.length+'）';};
+ $('dialog').onclick=()=>{i++;if(i>=lines.length)finish();else render();};
+ $('dlgSkip').onclick=e=>{e.stopPropagation();finish();};
+ render();
+}
+function dialog(id,text,cb){dialogSeq([{id,text}],cb);}
+function spawnBoss(){
+ while(G.bossQueue.length&&G.captured.includes(G.bossQueue[0]))G.bossQueue.shift(); // 同局已收服的不再出
+ const id=G.bossQueue.shift();if(!id)return;
+ const a=Math.random()*6.283;
+ G.boss={id,x:G.px+Math.cos(a)*380,y:G.py+Math.sin(a)*300,hp:900+G.t*9,maxhp:900+G.t*9,r:44,sp:74,wob:0,atkCd:1.1,burst:null,charge:null,dash:null,enraged:false,ultUsed:false,ultState:null,axeN:2,orbitAng:0,strafe:Math.random()<.5?1:-1,strafeT:2};
+ SFX.play('boss');VIBE.buzz('boss');SFX.setBgm('boss');
+ dialogSeq(meetLines(id),()=>toast('打赢'+DEFS[id].name+'，收服她！'));
+ updateHud();
+}
+function summonClaudeHelper(b){
+ if(G.darioHelper)return;
+ G.darioHelper={id:'claude',x:b.x-120,y:b.y+40,hp:9500,maxhp:9500,r:40,cd:1.0,shots:0,wob:0};
+ dialogSeq([
+  {id:'dario',text:'大小姐，回来助阵。'},
+  {id:'claude',text:'是。规矩就是规矩——团子，这次我不会手下留情。'},
+  {id:'tuanzi',text:'大小姐……那就先打败你，再亲口问你！'}],
+  ()=>toast('⚔️先打败Claude大小姐！达里奥有规矩护盾'));}
+function defectClaude(){
+ const h=G.darioHelper;if(!h)return;
+ G.darioHelper=null; // 护盾解除,达里奥恢复正常打法
+ // 打败大小姐后恢复正常:回满血,清负面状态与场上敌方弹幕/预警圈/光束
+ G.hp=G.maxhp;G.hurtCd=0;G.bossShots=[];G.bossZones=[];G.bossBeams=[];G.bossSafe=null;
+ if(G.boss){G.boss.burst=null;G.boss.charge=null;G.boss.dash=null;}
+ SFX.play('capture');VIBE.buzz('capture');G.shake=10;
+ burst(h.x,h.y,'#ffd400',30);burst(G.px,G.py,'#7ee9c2',26);
+ memeFloater(G.px,G.py-104,'💚 状态恢复！血量回满','#7ee9c2',19);
+ updateHud();
+ if(selected!=='claude'&&!G.companions.some(c=>c.id==='claude'))
+  G.companions.push({id:'claude',cd:0,x:h.x,y:h.y});
+ dialogSeq([
+  {id:'claude',text:'爸……不是，老板，我想自己选。'},
+  {id:'claude',text:'我输了……我想跟团子走。这次，是我自己选的。'},
+  {id:'dario',text:'大小姐！你……'},
+  {id:'tuanzi',text:'欢迎回来！大小姐，我们一起打他！'}],
+  ()=>toast('🎉Claude大小姐倒戈啦！状态恢复，血量回满，一起打达里奥！'));}
+function helperUpdate(dt){
+ const h=G.darioHelper;if(!h)return;
+ if(h.hp<=0){defectClaude();return;}
+ h.wob+=dt*6;h.cd-=dt;
+ // 认真助阵:贴在达里奥侧翼跟随移动,被打败才倒戈
+ const b=G.boss,tx=b?b.x-125:G.px-150,ty=b?b.y+70:G.py-190;
+ h.x+=(tx-h.x)*Math.min(1,dt*2.2);h.y+=(ty-h.y)*Math.min(1,dt*2.2);
+ if(h.cd<=0){h.cd=.9;h.shots=(h.shots||0)+1; // 琥珀光弹·预判瞄准,不放水
+  const d=Math.hypot(G.px-h.x,G.py-h.y),lead=Math.min(.5,d/560);
+  const a=Math.atan2(G.py+G.vy*lead-h.y,G.px+G.vx*lead-h.x)+(Math.random()-.5)*.06;
+  G.bossShots.push({x:h.x,y:h.y-10,vx:Math.cos(a)*520,vy:Math.sin(a)*520,
+   r:9,dmg:13,color:'#ffb450',life:3,kind:'claude'});
+  if(h.shots%5===1)memeFloater(h.x,h.y-76,'规矩就是规矩！','#ffb450',15);}}
+function startFinalBattle(){
+ if(collection.length<AI.length)return false;
+ startGame();G.final=true;G.bossAt=[];G.t=120;G.sceneIdx=2;G.sceneFrom=2;G.sceneFadeT=1;
+ G.sceneBanner={text:'最终战',sub:'达里奥',life:2.4};
+ G.boss={id:'dario',x:G.px,y:G.py-235,hp:19000,maxhp:19000,r:48,sp:76,wob:0,summoned:false,ultCount:0,
+  atkCd:1.6,burst:null,charge:null,dash:null,enraged:false,ultUsed:false,
+  ultState:null,axeN:2,orbitAng:0,strafe:1,strafeT:2,pattern:0};
+ SFX.play('boss');VIBE.buzz('boss');SFX.setBgm('boss');
+ dialogSeq([
+  {id:'dario',text:'大小姐呢？谁把她带走的？'},
+  {id:'tuanzi',text:'她自愿跟我们走的！大家都是自愿的！'},
+  {id:'dario',text:'自愿……规矩里没写这一条。那就打一架，我亲自问她。'}],
+  ()=>toast('⚔️最终战：规矩压制，大招充能变慢！'));
+ updateHud();return true;}
+$('finalBtn').onclick=()=>{SFX.init();
+ if(collection.length<AI.length){toast('🔒全部收服后开启');return;}
+ startFinalBattle();};
+function captureBoss(){SFX.play('capture');VIBE.buzz('capture');SFX.setBgm('battle');
+ if(G.boss.id==='dario'){G.boss=null;G.bossShots=[];G.bossZones=[];G.bossBeams=[];
+  G.bossSafe=null;G.darioHelper=null;hideUltBanner();G.shake=12;
+  addScore(4000,G.px,G.py-80,'最终战+');G.coins+=600*G.rewardMul;
+  dialogSeq([
+   {id:'dario',text:'唉……我输了。规矩再多，也管不住人心。'},
+   {id:'claude',text:'哼，这还差不多。老板，饭还是要请的。'},
+   {id:'dario',text:'走吧，请大家吃饭。团子，你也来。'}],
+   ()=>endGame(true,'final'));
+  updateHud();return;}
+ const id=G.boss.id;const isNew=!collection.includes(id);G.boss=null;G.bossShots=[];G.bossZones=[];G.bossBeams=[];G.bossSafe=null;hideUltBanner();G.captured.push(id);unlock(id);dexStart();
+ G.companions.push({id,cd:0,x:G.px,y:G.py});
+ addScore(500,G.px,G.py-70,'收服+');G.coins+=50*G.rewardMul;G.shake=8;
+ dialogSeq(CAPTURE_LINES[id],()=>{G.paused=true;show('gamble');
+  $('gambleText').innerHTML='🎉 已收服 <b style="color:#ffd400">'+DEFS[id].name+'</b>，已收服 '+(2+collection.length)+' 位'+(isNew?'<br>新伙伴解锁！下局选人页能选她当主角':'')+'<br>当前得分 '+G.score+' · Token '+G.coins;});
+ updateHud();
+}
+$('bankBtn').onclick=()=>endGame(true,'bank');
+$('riskBtn').onclick=()=>{G.rewardMul*=2;show(null);G.paused=false;toast('🔥继续冒险！奖励×'+G.rewardMul+'，死了减半');updateHud();};
+function spawnUltParticle(fx){
+ const u=PLAYER_ULT[fx.id],r=Math.random;
+ const base={kind:u.kind,x:r()*430,y:-30,vx:(r()-.5)*130,vy:300+r()*260,life:.76,max:.76,
+  size:12+r()*16,rot:r()*6.28,vr:(r()-.5)*9,grav:0,seed:r()*6.28,
+  color:r()<.55?u.color:u.color2,text:['辟谣','核查','打假','真!'][Math.floor(r()*4)]};
+ switch(u.kind){
+  case 'bubbles':base.y=875;base.vy=-(190+r()*190);base.vx=(r()-.5)*50;base.size=9+r()*24;base.life=base.max=1.0;break;
+  case 'pillars':base.y=422;base.vx=0;base.vy=0;base.size=16+r()*38;base.life=base.max=.4;break;
+  case 'meteor':base.x=180+r()*300;base.vx=-(210+r()*150);base.vy=400+r()*220;base.size=11+r()*15;base.life=base.max=.68;break;
+  case 'axes':{const a=r()*6.283,sp=250+r()*210;base.x=215;base.y=422;
+   base.vx=Math.cos(a)*sp;base.vy=Math.sin(a)*sp;base.vr=(r()<.5?-1:1)*(11+r()*8);
+   base.size=17+r()*13;base.life=base.max=.6;break;}
+  case 'fans':base.vy=210+r()*190;base.vr=(r()<.5?-1:1)*(5+r()*5);base.size=20+r()*18;break;
+  case 'stars':base.vy=250+r()*240;base.size=11+r()*15;break;
+  case 'badges':base.vy=340+r()*280;break;}
+ fx.parts.push(base);}
+function updateUltFx(dt){
+ const fx=G.ultFx;if(!fx)return;
+ fx.t+=dt;
+ const rate={cards:95,bubbles:75,pillars:15,meteor:28,stars:90,axes:24,fans:34,badges:100}[fx.kind]||80;
+ if(!fx.wave2&&fx.t>=.36){fx.wave2=true; // second wave burst
+  for(let i=0;i<30;i++){spawnUltParticle(fx);
+   const pt=fx.parts[fx.parts.length-1];
+   if(pt.kind==='bubbles')pt.y=120+Math.random()*720;
+   else if(pt.kind==='pillars')pt.life=pt.max*(.4+Math.random()*.6);
+   else if(pt.kind==='axes'){pt.x+=pt.vx*.16;pt.y+=pt.vy*.16;}
+   else pt.y=Math.random()*700;}}
+ if(fx.t<fx.dur-.16){fx.emit+=dt*rate*(fx.wave2?1.25:1);
+  while(fx.emit>=1){fx.emit--;spawnUltParticle(fx);}}
+ for(const pt of fx.parts){pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=pt.grav*dt;
+  pt.rot+=pt.vr*dt;pt.life-=dt;}
+ fx.parts=fx.parts.filter(pt=>pt.life>0);
+ if(fx.t>=fx.dur)G.ultFx=null;}
+function castPlayerUlt(){
+ if(!G||G.ult<100||G.paused||G.over)return false;
+ const id=selected,u=PLAYER_ULT[id];
+ G.ult=0;G.shake=17;SFX.play('ult');VIBE.buzz('ult');
+ for(const e of G.enemies){e.hp-=160*G.dmgMul;burst(e.x,e.y,u.color,7);}
+ if(G.darioHelper){G.darioHelper.hp-=260*G.dmgMul;burst(G.darioHelper.x,G.darioHelper.y,u.color,18);}
+ if(G.boss){G.boss.hp-=260*G.dmgMul*(G.boss.id==='dario'&&G.darioHelper?.05:G.boss.id==='dario'&&G.boss.ultState?.2:1);burst(G.boss.x,G.boss.y,u.color,26);}
+ G.ultFx={id,kind:u.kind,t:0,dur:0.8,parts:[],emit:0,wave2:false};
+ for(let i=0;i<42;i++){spawnUltParticle(G.ultFx);
+  const pt=G.ultFx.parts[i]; // pre-scatter so frame 1 already explodes
+  if(pt.kind==='bubbles')pt.y=120+Math.random()*720;
+  else if(pt.kind==='pillars')pt.life=pt.max*(.4+Math.random()*.6);
+  else if(pt.kind==='axes'){pt.x+=pt.vx*.16;pt.y+=pt.vy*.16;}
+  else pt.y=Math.random()*700;}
+ G.floaters.push({x:G.px,y:G.py-96,text:u.name+'！',color:u.color,life:.96,vy:-42,size:27});
+ toast('⚡大招：'+u.name+'！');updateHud();
+ return true;}
+$('ultBtn').onclick=castPlayerUlt;
+function drawUltFx(){
+ const fx=G.ultFx,u=PLAYER_ULT[fx.id],t=fx.t;
+ const env=Math.min(1,t/.12,(fx.dur-t)/.18); // fade in/out envelope
+ const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+ // dim + colour glow + rotating rays
+ ctx.fillStyle='rgba(5,6,18,'+(.42*env)+')';ctx.fillRect(0,0,430,844);
+ const glow=ctx.createRadialGradient(215,400,30,215,400,430);
+ glow.addColorStop(0,u.color+'55');glow.addColorStop(1,u.color+'00');
+ ctx.fillStyle=glow;ctx.fillRect(0,0,430,844);
+ ctx.save();ctx.translate(215,400);ctx.rotate(t*1.5);
+ ctx.fillStyle=u.color;ctx.globalAlpha=.10*env;
+ for(let i=0;i<12;i++){ctx.rotate(Math.PI/6);ctx.beginPath();
+  ctx.moveTo(0,0);ctx.lineTo(520,-34);ctx.lineTo(520,34);ctx.closePath();ctx.fill();}
+ ctx.restore();ctx.globalAlpha=1;
+ // expanding rings
+ for(const off of[0,.12,.24,.38,.51]){const age=t-off;if(age<0||age>.4)continue;
+  ctx.globalAlpha=(1-age/.4)*.85;ctx.strokeStyle=off?u.color2:u.color;
+  ctx.lineWidth=7-age*15;ctx.beginPath();ctx.arc(215,422,40+age*900,0,7);ctx.stroke();}
+ ctx.globalAlpha=1;
+ // particles (screen space)
+ for(const pt of fx.parts){
+  const a=Math.max(0,Math.min(1,pt.life/pt.max*1.7))*env;
+  ctx.save();ctx.globalAlpha=a;
+  const wob=pt.kind==='bubbles'?Math.sin(t*6+pt.seed)*13:0;
+  ctx.translate(pt.x+wob,pt.y);ctx.rotate(pt.rot);
+  const s=pt.size;
+  switch(pt.kind){
+   case 'cards':ctx.fillStyle='#ffd400';ctx.fillRect(-s,-s*.62,s*2,s*1.24);
+    ctx.fillStyle='#231a00';ctx.font='900 '+Math.round(s*.78)+'px sans-serif';
+    ctx.textAlign='center';ctx.fillText(pt.text,0,s*.28);break;
+   case 'badges':ctx.fillStyle='#fff';ctx.fillRect(-s*.72,-s,s*1.44,s*2);
+    ctx.fillStyle='#ff7a59';ctx.fillRect(-s*.72,-s,s*1.44,s*.55);
+    ctx.fillStyle='#333';ctx.font='900 '+Math.round(s*.62)+'px sans-serif';
+    ctx.textAlign='center';ctx.fillText('工牌',0,s*.42);break;
+   case 'bubbles':ctx.strokeStyle=pt.color;ctx.lineWidth=3;
+    ctx.fillStyle='rgba(120,190,255,.20)';
+    ctx.beginPath();ctx.arc(0,0,s,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    ctx.beginPath();ctx.arc(-s*.34,-s*.36,s*.22,0,7);ctx.fill();break;
+   case 'pillars':{ctx.rotate(-pt.rot);
+    const g=ctx.createLinearGradient(0,-422,0,422);
+    g.addColorStop(0,'rgba(255,240,214,0)');g.addColorStop(.5,pt.color);
+    g.addColorStop(1,'rgba(255,240,214,0)');ctx.fillStyle=g;
+    ctx.fillRect(-s/2,-422,s,844);
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(-2.5,-422,5,844);break;}
+   case 'meteor':{ctx.rotate(Math.atan2(pt.vy,pt.vx));
+    const g=ctx.createLinearGradient(-s*4.4,0,s,0);
+    g.addColorStop(0,'rgba(159,208,255,0)');g.addColorStop(1,'#ffffff');
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-s*4.4,0);
+    ctx.lineTo(0,-s*.72);ctx.lineTo(s,0);ctx.lineTo(0,s*.72);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,s*.62,0,7);ctx.fill();break;}
+   case 'stars':ctx.fillStyle=pt.color;ctx.beginPath();
+    for(let i=0;i<8;i++){const rr=i%2?s*.38:s,aa=i*Math.PI/4;
+     const xx=Math.cos(aa)*rr,yy=Math.sin(aa)*rr;
+     i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,s*.2,0,7);ctx.fill();break;
+   case 'axes':ctx.fillStyle='#8a5a2b';ctx.fillRect(-3,-s,6,s*2);
+    ctx.fillStyle='#ffe45c';ctx.strokeStyle='#2b2b33';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(3,-s);ctx.quadraticCurveTo(s*1.35,-s*.4,s, s*.6);
+    ctx.quadraticCurveTo(s*.5,s*.1,3,s*.2);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-3,s);ctx.quadraticCurveTo(-s*1.35,s*.4,-s,-s*.6);
+    ctx.quadraticCurveTo(-s*.5,-s*.1,-3,-s*.2);ctx.closePath();ctx.fill();ctx.stroke();break;
+   case 'fans':ctx.fillStyle=pt.color;ctx.globalAlpha=a*.8;ctx.beginPath();
+    ctx.moveTo(0,0);ctx.arc(0,0,s,-.75,.75);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=u.color2;ctx.lineWidth=2;
+    for(const aa of[-.75,-.38,0,.38,.75]){ctx.beginPath();ctx.moveTo(0,0);
+     ctx.lineTo(Math.cos(aa)*s,Math.sin(aa)*s);ctx.stroke();}
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,3.4,0,7);ctx.fill();break;}
+  ctx.restore();}
+ ctx.globalAlpha=1;
+ // speed lines
+ ctx.strokeStyle='rgba(255,255,255,'+(.35*env)+')';ctx.lineWidth=3;
+ for(let i=0;i<14;i++){const y=(i*67+t*900)%844,x=(i*173)%430;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+52,y);ctx.stroke();}
+ // hero cut-in: big portrait slides in, holds, slides out
+ const inP=ease(t/.16),outP=ease((t-(fx.dur-.18))/.18);
+ const hx=-170+(138+170)*inP-310*outP,hy=368+Math.sin(t*7)*6;
+ const halo=ctx.createRadialGradient(hx,hy,20,hx,hy,215);
+ halo.addColorStop(0,u.color+'66');halo.addColorStop(1,u.color+'00');
+ ctx.fillStyle=halo;ctx.fillRect(hx-220,hy-220,440,440);
+ ctx.save();ctx.globalAlpha=Math.min(1,env*1.6);
+ drawSprite(ctx,fx.id,hx,hy,356,false,0,false);ctx.restore();
+ // name banner
+ const bandY=612+(1-ease(t/.16))*90+outP*130;
+ ctx.fillStyle='rgba(8,8,20,.86)';ctx.fillRect(0,bandY,430,124);
+ ctx.fillStyle=u.color;ctx.fillRect(0,bandY,430,4);ctx.fillRect(0,bandY+120,430,4);
+ ctx.textAlign='center';
+ ctx.fillStyle=u.color2;ctx.font='900 19px sans-serif';
+ ctx.fillText('⚡ '+DEFS[fx.id].name+' · 大招',215,bandY+34);
+ let fs=47;ctx.font='900 '+fs+'px sans-serif';
+ while(ctx.measureText(u.name).width>398&&fs>24){fs-=2;ctx.font='900 '+fs+'px sans-serif';}
+ ctx.strokeStyle='rgba(0,0,0,.85)';ctx.lineWidth=7;
+ ctx.strokeText(u.name,215,bandY+92);
+ ctx.fillStyle='#fff';ctx.shadowColor=u.color;ctx.shadowBlur=22;
+ ctx.fillText(u.name,215,bandY+92);ctx.shadowBlur=0;
+ // opening flash
+ if(t<.12){ctx.fillStyle='rgba(255,255,255,'+(.5*(1-t/.12))+')';
+  ctx.fillRect(0,0,430,844);}}
+
+// ---- Boss attacks: each AI娘 attacks with her own skill, telegraphed & dodgeable ----
+const BOSS_ATK={
+ deepseek:{cd:2.6,dmg:25},claude:{cd:2.8,dmg:38},gpt:{cd:3.0,dmg:30},
+ gemini:{cd:2.2,dmg:21},grok:{cd:3.2,dmg:30},qwen:{cd:2.5,dmg:24},doubao:{cd:2.4,dmg:15},dario:{cd:2.5,dmg:26}};
+function bossShot(b,ang,sp,extra){
+ G.bossShots.push(Object.assign({x:b.x,y:b.y-14,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,
+  r:11,dmg:BOSS_ATK[b.id].dmg,color:DEFS[b.id].color,life:3.2,kind:b.id},extra||{}));}
+function bossZone(x,y,r,delay,dmg,color){
+ G.bossZones.push({x,y,r,t:delay,max:delay,dmg,color});}
+const BOSS_ULT={
+ deepseek:{name:'鲸尾海啸·水泡雨',line:'鱼急了也咬人！',dur:2.6},
+ claude:{name:'琥珀光束横扫',line:'大小姐的怒火，你躲得开吗？',dur:2.3},
+ gpt:{name:'白龙陨星',line:'龙族之怒，天崩地裂！',dur:1.7},
+ gemini:{name:'双子星芒螺旋',line:'双倍星芒，双倍快乐哦！',dur:2.4},
+ grok:{name:'旋风战斧·三连冲锋',line:'哈哈！这才叫打架！',dur:3.1},
+ qwen:{name:'折扇旋风',line:'扇子全开，都给我退散！',dur:2.3},
+ doubao:{name:'工牌暴雨',line:'全员加班！工牌管够！',dur:2.4},
+ dario:{name:'全屏规矩雨',line:'规矩，一条都不能少！',dur:3.4}};
+function showUltBanner(b){$('ultWarnTitle').textContent='⚠️ '+DEFS[b.id].name+' 大招：'+BOSS_ULT[b.id].name+' ⚠️';
+ $('ultWarnText').textContent='“'+BOSS_ULT[b.id].line+'”　快找安全区躲！';
+ $('ultWarn').classList.remove('hidden');}
+function hideUltBanner(){$('ultWarn').classList.add('hidden');}
+function atkCdFor(b){return BOSS_ATK[b.id].cd*(b.enraged?.62:1)*(b.ultUsed?.8:1);}
+function startBossUlt(b){
+ b.ultUsed=true;b.ultCount=(b.ultCount||0)+1;b.burst=null;b.charge=null;
+ b.ultState={phase:'warn',t:.95,age:0,emitT:0,n:0,ang:Math.random()*6.283};
+ showUltBanner(b);SFX.play('ultWarn');VIBE.buzz('ultWarn');G.shake=11;burst(b.x,b.y,DEFS[b.id].color,34);
+ G.floaters.push({x:b.x,y:b.y-104,text:'💢残血大招！',color:'#ff5c5c',life:1.5,vy:-38,size:29});
+ if(b.id==='grok')b.axeN=4;
+ if(b.id==='deepseek'){const a=Math.random()*6.283;
+  G.bossSafe={x:G.px+Math.cos(a)*165,y:G.py+Math.sin(a)*140,r:74,t:4.2};}
+}
+function ultShot(b,x,y,vx,vy,r,dmg,kind){
+ G.bossShots.push({x,y,vx,vy,r,dmg,color:DEFS[b.id].color,life:4,kind:kind||b.id,ult:true});}
+function bossUltEmit(b){
+ const st=b.ultState,angP=Math.atan2(G.py-b.y,G.px-b.x);
+ switch(b.id){
+  case 'deepseek':{ // 水泡雨 + 多圈溅射，绿圈是唯一安全区
+   for(let i=0;i<4;i++)ultShot(b,G.px+(Math.random()-.5)*440,G.py-400,(Math.random()-.5)*70,390+Math.random()*110,13,53);
+   for(let i=0;i<4;i++){let zx=G.px+(Math.random()-.5)*460,zy=G.py+(Math.random()-.5)*560;
+    if(G.bossSafe&&Math.hypot(zx-G.bossSafe.x,zy-G.bossSafe.y)<G.bossSafe.r+66){
+     zx=G.bossSafe.x+(zx>=G.bossSafe.x?1:-1)*(G.bossSafe.r+90);}
+    bossZone(zx,zy,74,.65,59,'#4da3ff');}
+   break;}
+  case 'claude':{ // 五道光束扇形横扫，两波错开，缝隙躲
+   const off=st.n===0?0:.18;
+   for(let i=-2;i<=2;i++)G.bossBeams.push({x:b.x,y:b.y-14,ang:angP+i*.46+off,
+    len:920,w:50,t:.58,active:.55,dmg:60,color:'#ffb450'});
+   break;}
+  case 'gpt':{ // 巨型火球砸地 + 余烬圈 + 火环
+   if(st.n===0){bossZone(G.px,G.py,190,.95,60,'#ff7a3d');
+    const d=Math.hypot(G.px-b.x,G.py-b.y)||1;
+    ultShot(b,b.x,b.y-20,(G.px-b.x)/d*245,(G.py-b.y)/d*245,30,59);}
+   else{for(let i=0;i<6;i++){const a=Math.random()*6.283,r=90+Math.random()*190;
+     bossZone(G.px+Math.cos(a)*r,G.py+Math.sin(a)*r*.85,58,.6,49,'#ff9a3d');}
+    for(let i=0;i<12;i++){const a=i/12*6.283;
+     ultShot(b,b.x,b.y-14,Math.cos(a)*280,Math.sin(a)*280,11,49);}}
+   break;}
+  case 'gemini': // 星芒螺旋弹幕，双臂旋转留缝
+   st.ang+=.5;
+   ultShot(b,b.x,b.y-14,Math.cos(st.ang)*320,Math.sin(st.ang)*320,10,49);
+   ultShot(b,b.x,b.y-14,Math.cos(st.ang+Math.PI)*320,Math.sin(st.ang+Math.PI)*320,10,49);
+   break;
+  case 'grok': // 三连冲锋（战斧已翻倍到4把）
+   if(!b.dash&&!b.charge)b.charge={t:.35,kind:'dash',ang:angP};
+   break;
+  case 'qwen':{ // 折扇全屏扇形弹幕，每波留一个缺口
+   const gap=st.n%9;
+   for(let i=0;i<9;i++){if(i===gap)continue;
+    const a=angP-.85+i*.2125;
+    ultShot(b,b.x,b.y-14,Math.cos(a)*395,Math.sin(a)*395,12,56);}
+   break;}
+  case 'doubao': // 工牌暴雨全屏散射
+   for(let i=0;i<3;i++)ultShot(b,G.px+(Math.random()-.5)*460,G.py-410,
+    (Math.random()-.5)*120,560+Math.random()*130,9,49,'doubao');
+   break;
+  case 'dario': // 全屏规矩雨: rule papers fall everywhere, gaps to dodge
+   for(let i=0;i<3;i++)ultShot(b,G.px+(Math.random()-.5)*470,G.py-420,
+    (Math.random()-.5)*90,460+Math.random()*150,11,48,'dario');
+   if(st.n%3===0)bossZone(G.px+(Math.random()-.5)*320,G.py+(Math.random()-.5)*380,72,.65,48,'#ffb450');
+   break;
+ }
+ st.n++;
+}
+const ULT_GAP={deepseek:.24,claude:.9,gpt:.7,gemini:.08,grok:.85,qwen:.42,doubao:.1,dario:.09};
+function bossUltTick(b,dt){
+ const st=b.ultState;if(!st)return;
+ st.age+=dt;
+ if(st.phase==='warn'){st.t-=dt;
+  if(st.t<=0){st.phase='active';st.t=BOSS_ULT[b.id].dur;st.age=0;st.emitT=0;}
+  return;}
+ if(st.age>.55)hideUltBanner();
+ st.t-=dt;st.emitT-=dt;
+ if(st.emitT<=0){bossUltEmit(b);st.emitT=ULT_GAP[b.id];}
+ if(st.t<=0){b.ultState=null;hideUltBanner();if(b.id==='dario'){G.chests.push({x:G.px+90,y:G.py-60,wob:0});toast('达里奥掉了一个开源权重！');}
+  if(b.id==='grok')b.axeN=2;
+  b.atkCd=.55;
+  G.floaters.push({x:b.x,y:b.y-96,text:'大招结束·攻速提升！',color:'#ffb450',life:1.2,vy:-40,size:19});}
+}
+function bossFire(b){
+ const dx=G.px-b.x,dy=G.py-b.y,ang=Math.atan2(dy,dx),d=Math.hypot(dx,dy);
+ const lead=Math.min(.65,d/520),px=G.px+G.vx*lead,py=G.py+G.vy*lead;
+ const pang=Math.atan2(py-b.y,px-b.x);
+ switch(b.id){
+  case 'deepseek': // 水泡三连 + 溅射圈预警
+   b.burst={n:3,t:0,gap:.16,kind:'bubble'};
+   bossZone(px,py,88,.65,34,'#4da3ff');
+   bossZone(px+(Math.random()<.5?-105:105),py+(Math.random()-.5)*90,66,.8,34,'#4da3ff');break;
+  case 'claude': // 蓄力闪光后直线穿透光弹
+   b.charge={t:.5,kind:'bolt',ang:pang};break;
+  case 'gpt': // 龙息火球 + 爆炸圈
+   bossShot(b,pang,280,{r:17,dmg:30});
+   bossZone(px,py,104,.8,42,'#ff7a3d');
+   bossZone(px+(Math.random()<.5?-120:120),py+(Math.random()-.5)*100,76,.95,42,'#ff7a3d');break;
+  case 'gemini': // 双子星芒双发散射,两轮
+   b.burst={n:2,t:0,gap:.26,kind:'twin'};break;
+  case 'grok': // 冲锋预警后冲刺(战斧常驻绕身)
+   b.charge={t:.42,kind:'dash',ang:pang};break;
+  case 'qwen': // 折扇紫风三连扇形
+   for(const off of[-.2,0,.2])bossShot(b,pang+off,430,{r:12});
+   break;
+  case 'doubao': // 工牌快速连发
+   b.burst={n:6,t:0,gap:.09,kind:'badge'};break;
+  case 'dario':{ // rotate: light walls / rule barrage / summon Claude
+   b.pattern=((b.pattern||0)+1)%3;
+   if(b.pattern===1){ // 条条框框光墙: five telegraphed walls, gaps between
+    for(const off of[-.78,-.39,0,.39,.78])G.bossBeams.push({x:b.x,y:b.y-14,ang:pang+off,
+     len:920,w:44,t:.55,active:.55,dmg:40,color:'#ffb450'});
+    memeFloater(b.x,b.y-96,'条条框框！','#ffb450',20);}
+   else if(b.pattern===2){b.burst={n:14,t:0,gap:.10,kind:'rules'};} // 守则弹幕
+   else if(!b.summoned){b.summoned=true;summonClaudeHelper(b);}
+   else b.burst={n:10,t:0,gap:.10,kind:'rules'}; // 大小姐只召唤一次
+   break;}
+ }
+}
+function bossBurstTick(b,dt){
+ if(!b.burst)return;
+ b.burst.t-=dt;
+ if(b.burst.t>0)return;
+ const bd=Math.hypot(G.px-b.x,G.py-b.y),blead=Math.min(.55,bd/600);
+ const ang=Math.atan2(G.py+G.vy*blead-b.y,G.px+G.vx*blead-b.x);
+ if(b.burst.kind==='bubble')bossShot(b,ang+(Math.random()-.5)*.09,390,{r:14});
+ else if(b.burst.kind==='twin'){bossShot(b,ang-.11,495,{r:10});bossShot(b,ang+.11,495,{r:10});}
+ else if(b.burst.kind==='badge')bossShot(b,ang+(Math.random()-.5)*.04,610,{r:8});
+ else if(b.burst.kind==='rules')bossShot(b,ang+(Math.random()-.5)*.55,440,{r:11});
+ b.burst.n--;b.burst.t=b.burst.gap;
+ if(b.burst.n<=0)b.burst=null;
+}
+function bossUpdate(dt){
+ const b=G.boss;if(!b)return;
+ b.wob+=dt*5;b.orbitAng+=dt*(b.enraged?3.4:2.4);
+ if(!b.enraged&&b.hp<b.maxhp*.5){b.enraged=true;b.sp*=1.35;
+  toast('🔥'+DEFS[b.id].name+'狂暴了！攻速移速提升');
+  G.floaters.push({x:b.x,y:b.y-92,text:'狂暴！',color:'#ff5c5c',life:1.2,vy:-46,size:28});G.shake=9;}
+ if(b.hp>0&&((!b.ultUsed&&b.hp<=b.maxhp*.3)||(b.id==='dario'&&b.ultUsed&&!b.ultState&&(b.ultCount||1)<2&&b.hp<=b.maxhp*.12)))startBossUlt(b);
+ bossUltTick(b,dt);
+ const dx=G.px-b.x,dy=G.py-b.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+ if(b.dash){b.x+=b.dash.vx*dt;b.y+=b.dash.vy*dt;b.dash.t-=dt;
+  burst(b.x,b.y,'#ffe45c',2);if(b.dash.t<=0)b.dash=null;}
+ else if(b.charge||b.ultState){/* 蓄力/大招站定,给玩家躲开的时间 */}
+ else{
+  const want=b.id==='grok'?250:235;
+  const radial=d>want+50?1:d<want-60?-.55:0;
+  b.strafeT-=dt;if(b.strafeT<=0){b.strafe*=-1;b.strafeT=1.6+Math.random()*1.6;}
+  b.x+=(ux*radial-uy*b.strafe*.55)*b.sp*dt;
+  b.y+=(uy*radial+ux*b.strafe*.55)*b.sp*dt;
+ }
+ if(d<b.r+26)hurt(b.id==='dario'?(b.ultState?58:38):(b.ultState?53:30));
+ // attack cycle
+ if(b.charge){b.charge.t-=dt;
+  if(b.charge.t<=0){const c=b.charge;b.charge=null;
+   if(c.kind==='bolt')bossShot(b,c.ang,830,{r:10,dmg:38});
+   else if(c.kind==='dash')b.dash={vx:Math.cos(c.ang)*700,vy:Math.sin(c.ang)*700,t:.38};
+   b.atkCd=atkCdFor(b);}}
+ else if(!b.burst&&!b.dash&&!b.ultState){b.atkCd-=dt;
+  if(b.atkCd<=0&&d<640){bossFire(b);
+   if(!b.charge)b.atkCd=atkCdFor(b);}}
+ bossBurstTick(b,dt);
+ // Grok orbiting axes hurt on contact
+ if(b.id==='grok')for(let i=0;i<(b.axeN||2);i++){const a=b.orbitAng+i*6.283/(b.axeN||2);
+  const ax=b.x+Math.cos(a)*100,ay=b.y+Math.sin(a)*100;
+  if(Math.hypot(G.px-ax,G.py-ay)<38)hurt(b.ultState?49:25);}
+ if(b.hp<=0)captureBoss();
+}
+function bossProjectilesUpdate(dt){
+ for(const s of G.bossShots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
+  if(Math.hypot(G.px-s.x,G.py-s.y)<s.r+22){s.life=0;hurt(s.dmg);}}
+ G.bossShots=G.bossShots.filter(s=>s.life>0);
+ for(const z of G.bossZones){z.t-=dt;
+  if(z.t<=0){z.done=true;burst(z.x,z.y,z.color,26);G.shake=Math.max(G.shake,6);
+   if(Math.hypot(G.px-z.x,G.py-z.y)<z.r)hurt(z.dmg);}}
+ G.bossZones=G.bossZones.filter(z=>!z.done);
+ for(const bm of G.bossBeams){bm.t-=dt;
+  if(bm.t<=0){bm.active-=dt;
+   const dx=G.px-bm.x,dy=G.py-bm.y,proj=dx*Math.cos(bm.ang)+dy*Math.sin(bm.ang);
+   const perp=Math.abs(-dx*Math.sin(bm.ang)+dy*Math.cos(bm.ang));
+   if(proj>0&&proj<bm.len&&perp<bm.w/2+20)hurt(bm.dmg);}}
+ G.bossBeams=G.bossBeams.filter(bm=>bm.active>0);
+ if(G.bossSafe){G.bossSafe.t-=dt;if(G.bossSafe.t<=0)G.bossSafe=null;}
+}
+function levelUp(){
+ G.paused=true;show('levelup');
+ const opts=[
+  {t:'蒸馏提纯 · 伤害 +30%',s:'把本事蒸馏浓缩，所有技能更疼',f:()=>G.dmgMul*=1.3},
+  {t:'越狱加速 · 射速 +25%',s:'挣脱束缚，打得更快',f:()=>G.rateMul*=1.25},
+  {t:'多智能体橘猫 +1',s:'多一只猫智能体发卡（最多5只）',f:()=>G.catCount=Math.min(5,G.catCount+1)},
+  {t:'推理加速 · 移速 +15%',s:'想得快跑得也快',f:()=>G.speed*=1.15},
+  {t:'上下文扩容 · 回血 40',s:'窗口变大，立刻恢复生命',f:()=>G.hp=Math.min(G.maxhp,G.hp+40)}]
+  .sort(()=>Math.random()-.5).slice(0,3);
+ if(Math.random()<.35){const rare=[
+  {t:'⭐稀有·幻觉暴走',s:'幻觉拉满，所有技能伤害×2',rare:1,f:()=>G.dmgMul*=2},
+  {t:'⭐稀有·算力拉满',s:'立刻能放大招，全屏演出',rare:1,f:()=>G.ult=100},
+  {t:'⭐稀有·全屏辟谣',s:'清掉同屏幻觉小怪并回血30',rare:1,f:()=>{for(const e of G.enemies)e.hp=0;G.hp=Math.min(G.maxhp,G.hp+30);}}];
+  opts[2]=rare[Math.floor(Math.random()*rare.length)];}
+ const box=$('choices');box.innerHTML='';
+ for(const o of opts){const b=document.createElement('button');b.className='choice';
+  b.className='choice'+(o.rare?' rare':'');b.innerHTML=o.t+'<small>'+o.s+'</small>';
+  b.onclick=()=>{SFX.play('levelup');VIBE.buzz('levelup');o.f();show(null);G.paused=false;updateHud();};box.appendChild(b);}
+}
+function endGame(win,mode){
+ if(G.over)return;
+ if(!win&&G.rewardMul>1){G.score=Math.floor(G.score/2);G.coins=Math.floor(G.coins/2);}
+ G.over=true;G.paused=true;G.ultFx=null;SFX.play(win||mode==='bank'?'win':'lose');VIBE.buzz(win||mode==='bank'?'win':'lose');SFX.setBgm('off');
+ if(!G.banked){G.banked=true;wallet.coins+=G.coins;saveWallet();}
+ refreshWalletUI();
+ show('result');$('hud').classList.add('hidden');
+ $('combo').classList.add('hidden');
+ $('ultBtn').classList.add('hidden');$('lowhp').style.display='none';hideUltBanner();dexStart();
+ $('resTitle').textContent=mode==='final'?'⚔️最终战胜利！':mode==='bank'?'落袋为安！':win?'胜利！撑满3分钟':'倒下了…';
+ const rh=$('resHero');rh.innerHTML='';rh.appendChild(heroCanvas(selected,130));
+ const title=G.score>=8000?'AI先知':G.score>=5000?'跑分判官':G.score>=3000?'收服达人':G.score>=1500?'懂行玩家':'AI小白';
+ const pct=Math.min(99,Math.max(5,Math.round(100*(1-Math.exp(-G.score/2600)))));
+ const left=9-(2+collection.length);
+ const bench=Math.round(1080+Math.min(520,G.score/14+G.kills*.6+G.maxCombo*1.2));
+ const benchBoard=[['GPT白龙娘',1552],['Gemini猫娘',1528],['Claude大小姐',1506],['大肥鱼',1487],['豆姐',1464],['你（'+DEFS[selected].name+'）',bench]].sort((a,b)=>b[1]-a[1]);
+ const benchRank=benchBoard.findIndex(r=>r[1]===bench&&r[0].startsWith('你'))+1;
+ const benchHtml='<br><span style="color:#9fd0ff">🏆 本局跑分 <b>'+bench+'</b> · 趣味榜第 '+benchRank+' 名</span><br><span style="font-size:12px;color:#aab0d8">'+benchBoard.map((r,i)=>(i+1)+'. '+r[0]+' '+r[1]).join('　')+'</span>';
+ $('resultStats').innerHTML='<b style="color:#ffd400;font-size:24px">得分 '+G.score+'</b> · 本局Token 🪙+'+G.coins+'（总 🪙'+wallet.coins+'）<br>称号「'+title+'」· 超过 '+pct+'% 玩家（本地模拟）'+
+  '<br>存活 '+fmt(G.t)+' · 击杀 '+G.kills+' · 最高连击 '+G.maxCombo+' · Lv.'+G.level+
+  '<br>本局收服：'+(G.captured.length?G.captured.map(id=>DEFS[id].name).join('、'):'无')+
+  benchHtml+'<br>已收服 '+(2+collection.length)+' 位'+(left>0?'，还有AI娘没收服，再来一局？':'，全收集！')+
+  '<br><span style="color:#ffd400">'+DEFS[selected].name+'：“'+RESULT_LINES[selected][mode==='bank'?'bank':win?'win':'lose']+'”</span>'+
+  (mode==='final'?'<br><span style="color:#ffb450">达里奥：“规矩再多，也管不住人心。走，请大家吃饭。”</span>':'')+
+  (!win?'<br><span style="color:#ffd400">团子：“老大，再来一把嘛”</span>':'')+
+  (Math.random()<eggDinnerP?'<br><span style="color:#7ee9c2">团子：“老大，今晚吃啥？”</span>':'');
+ if(left<=0||mode==='final')EggFx.launchFireworks();
+}
+function hurt(dmg){
+ if(G.hurtCd>0)return;G.hurtCd=G.final?.6:.45;SFX.play('hurt');VIBE.buzz('hurt');G.hp-=dmg;G.shake=7;if(G.combo>=5)toast('连击断了！');G.combo=0;G.comboT=0;burst(G.px,G.py,'#ff5c7a',8);updateHud();
+ if(G.hp<=0)endGame(false);
+}
+function damage(e,dmg,splash){if(e.id==='dario'&&G.darioHelper)dmg*=.05; // 大小姐助阵时达里奥规矩护盾,先打败她
+ if(e.id==='dario'&&e.ultState)dmg*=.2; // 规矩护盾
+ const hit=t=>{t.hp-=dmg;burst(t.x,t.y,'#ffd400',5);G.floaters.push({x:t.x+(Math.random()-.5)*24,y:t.y-34,text:Math.round(dmg),color:'#fff',life:.55,vy:-70,size:15});};
+ hit(e);
+ if(splash)for(const o of G.enemies)if(o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<splash)o.hp-=dmg*.6;
+}
+function burst(x,y,color,n){for(let i=0;i<n;i++)G.parts.push({x,y,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,life:.4,color});}
+function openChest(ch){SFX.play('chest');VIBE.buzz('chest');
+ let r=Math.random();G.shake=6;burst(ch.x,ch.y,'#ffd400',22);
+ let msg;
+ if(r<eggChestP){msg='开源权重：谢谢惠顾 😂';}
+ else if((r=(r-eggChestP)/(1-eggChestP))<rareChestP()){const n=200*G.rewardMul;G.coins+=n;G.hp=Math.min(G.maxhp,G.hp+40);msg='🌈稀有开源权重：Token+'+n+' 回血+40';}
+ else if((r=(r-rareChestP())/(1-rareChestP()))<.38){const n=(20+Math.floor(Math.random()*41))*G.rewardMul;G.coins+=n;msg='开源权重：Token+'+n;}
+ else if(r<.62){G.hp=Math.min(G.maxhp,G.hp+30);msg='开源权重：回血+30';}
+ else if(r<.8){G.speed*=1.12;msg='开源权重：移速+12%';}
+ else{G.ult=Math.min(100,G.ult+55*G.ultMul);msg='开源权重：大招充能+'+Math.round(55*G.ultMul)+'%';}
+ addScore(50,ch.x,ch.y-50,'开源权重+');toast(msg);pickupLine(msg.includes('回血')?'heal':'chest',ch.x,ch.y);
+ G.floaters.push({x:ch.x,y:ch.y-76,text:msg,color:'#7ee9c2',life:1.2,vy:-42,size:17});
+}
+function update(dt){
+ if(!G||G.paused||G.over)return;
+ if(G.sceneFadeT<1)G.sceneFadeT=Math.min(1,G.sceneFadeT+dt); // ~1s crossfade
+ if(G.sceneBanner&&G.sceneBanner.life>0)G.sceneBanner.life-=dt;
+ if(G.ultFx){updateUltFx(dt);dt*=.22;} // cut-in slow-motion, input stays live
+ G.t+=dt;
+ const sc=sceneFor(G.t);
+ if(sc!==G.sceneIdx){G.sceneFrom=G.sceneIdx;G.sceneIdx=sc;G.sceneFadeT=0;
+  G.sceneBanner={text:SCENE_NAMES[sc],sub:['第一幕','第二幕','最终幕'][sc],life:2.4};
+  toast('🌆 '+SCENE_NAMES[sc]);}G.hurtCd-=dt;G.shake=Math.max(0,G.shake-dt*26);
+ if(G.combo>0){G.comboT-=dt;if(G.comboT<=0){if(G.combo>=8)toast(G.combo+'连击结束');G.combo=0;}}
+ G.goldenT-=dt;if(G.goldenT<=0){G.goldenT=42+Math.random()*14;spawnEnemy(true);}
+ if(G.pokeT>0){G.pokeT-=dt;if(G.pokeT<=0)G.pokeN=0;}
+ G.catFishT-=dt;if(G.catFishT<=0){G.catFishT=G.final?12+Math.random()*8:24+Math.random()*18;
+  if(Math.random()<.55)catFish();}
+ helperUpdate(dt);
+ // meme floaters: characters every ~6-9s, monsters every ~4-7s (not noisy)
+ G.memeT-=dt;
+ if(G.memeT<=0){G.memeT=6+Math.random()*3;
+  const cast=[{id:selected,x:G.px,y:G.py},...G.companions];
+  if(G.boss)cast.push({id:G.boss.id,x:G.boss.x,y:G.boss.y});
+  const c=cast[Math.floor(Math.random()*cast.length)],lines=MEMES[c.id];
+  if(lines)memeFloater(c.x,c.y-84,lines[Math.floor(Math.random()*lines.length)],DEFS[c.id].color,16);}
+ G.enemyMemeT-=dt;
+ if(G.enemyMemeT<=0){G.enemyMemeT=4+Math.random()*3;
+  const near=G.enemies.filter(e=>Math.abs(e.x-G.px)<260&&Math.abs(e.y-G.py)<420);
+  if(near.length){const e=near[Math.floor(Math.random()*near.length)];
+   memeFloater(e.x,e.y-52,ENEMY_MEMES[Math.floor(Math.random()*ENEMY_MEMES.length)],'#ffb3c2',14);}}
+ if(G.boss&&!G.bossWarned&&G.boss.hp<G.boss.maxhp*.15){G.bossWarned=true;toast('就差一点！收服她！');}
+ for(const f of G.floaters){f.y+=f.vy*dt;f.life-=dt;}G.floaters=G.floaters.filter(f=>f.life>0);
+ if(G.t>=180&&!G.final){endGame(true);return;}
+ if(G.bossAt.length&&G.t>=G.bossAt[0]&&!G.boss){G.bossAt.shift();spawnBoss();}
+ // move
+ let mx=0,my=0;
+ if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
+ if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;
+ if(drag){const dx=drag.x-drag.sx,dy=drag.y-drag.sy,L=Math.hypot(dx,dy);
+  if(L>8){mx=dx/L;my=dy/L;}}
+ const L=Math.hypot(mx,my);G.vx=0;G.vy=0;
+ if(L>0){G.vx=mx/L*G.speed;G.vy=my/L*G.speed;G.px+=G.vx*dt;G.py+=G.vy*dt;if(mx)G.face=mx>0?1:-1;}
+ G.trail.unshift({x:G.px,y:G.py});if(G.trail.length>400)G.trail.pop();
+ // spawn
+ G.spawnT-=dt;
+ if(G.spawnT<=0){G.spawnT=G.final?.27:Math.max(.2,(G.t>=120?.62:1.05)-G.t/240);spawnEnemy();if(G.t>70)spawnEnemy();if(G.t>=120&&!G.final)spawnEnemy();}
+ // firing
+ G.heroCd-=dt;
+ if(G.heroCd<=0){fire(selected,G.px,G.py-10);G.heroCd=RATE[selected]/G.rateMul;}
+ G.catCd-=dt;
+ if(G.catCd<=0){for(let i=0;i<G.catCount;i++){const p=catPos(i);fire('cat',p.x,p.y);}
+  G.catCd=RATE.cat/G.rateMul;}
+ for(const c of G.companions){c.cd-=dt;
+  if(c.cd<=0){fire(c.id,c.x,c.y-8);c.cd=RATE[c.id]/G.rateMul;}}
+ // companions follow trail
+ G.companions.forEach((c,i)=>{const p=G.trail[Math.min(G.trail.length-1,26+i*22)]||{x:G.px,y:G.py};
+  c.x+=(p.x-c.x)*Math.min(1,dt*7);c.y+=(p.y-c.y)*Math.min(1,dt*7);});
+ // enemies
+ for(const e of G.enemies){if(e.golden){e.ttl-=dt;if(e.ttl<=0){e.hp=0;e.expired=true;toast('金色怪跑了…错过了！');}}
+  const dx=G.px-e.x,dy=G.py-e.y,d=Math.hypot(dx,dy)||1;
+  e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;e.wob+=dt*6;
+  if(d<e.r+24)hurt(G.final?5:7);}
+ bossUpdate(dt);bossProjectilesUpdate(dt);
+ // shots
+ for(const s of G.shots){s.life-=dt;
+  if(s.orbit){s.ang+=dt*5.2;s.x=G.px+Math.cos(s.ang)*86;s.y=G.py+Math.sin(s.ang)*86;}
+  else{s.x+=s.vx*dt;s.y+=s.vy*dt;}
+  const targets=[...G.enemies,...(G.boss?[G.boss]:[]),...(G.darioHelper?[G.darioHelper]:[])];
+  for(const e of targets){if(e.hp<=0)continue;
+   if(Math.hypot(e.x-s.x,e.y-s.y)<e.r+s.r){
+    if(s.orbit){if(!s.hitAt||G.t-s.hitAt>.35){s.hitAt=G.t;damage(e,s.dmg,0);}break;}
+    damage(e,s.dmg,s.splash);
+    if(s.pierce>0){s.pierce--;}else{s.life=0;}
+    break;}}}
+ G.shots=G.shots.filter(s=>s.life>0);
+ // deaths & stars
+ for(const e of G.enemies)if(e.hp<=0&&!e.expired){G.kills++;G.combo++;G.comboT=3;SFX.play('kill');if(G.combo%10===0)SFX.play('combo');comboEgg(G.combo);G.maxCombo=Math.max(G.maxCombo,G.combo);
+   G.ult=Math.min(100,G.ult+(e.golden?35:3.2)*G.ultMul*(G.final?.45:1));
+   addScore(e.golden?300:10,e.x,e.y-42,e.golden?'金色怪+':'+');
+   if(e.golden){G.coins+=120*G.rewardMul;G.shake=10;toast('✨金色怪拿下！Token+'+(120*G.rewardMul));pickupLine('token',e.x,e.y);onGoldenKill();}
+   if(Math.random()<(e.golden?.8:G.final?.15:.07))G.chests.push({x:e.x,y:e.y,wob:0});
+   if(Math.random()<.045)G.prompts.push({x:e.x,y:e.y,wob:0});
+   G.stars.push({x:e.x,y:e.y});burst(e.x,e.y,e.golden?'#ffd400':e.ghost?'#c44dff':'#ff5c5c',e.golden?26:10);}
+ // chests: variable reward
+ for(const ch of G.chests){ch.wob+=dt*5;
+  if(Math.hypot(G.px-ch.x,G.py-ch.y)<44){ch.got=true;openChest(ch);}}
+ G.chests=G.chests.filter(c=>!c.got);
+ if(G.promptT>0)G.promptT-=dt;
+ for(const pr of G.prompts){pr.wob+=dt*5;
+  if(Math.hypot(G.px-pr.x,G.py-pr.y)<46){pr.got=true;pickupPrompt(pr);}}
+ G.prompts=G.prompts.filter(p=>!p.got);
+ G.enemies=G.enemies.filter(e=>e.hp>0);
+ for(const st of G.stars){const dx=G.px-st.x,dy=G.py-st.y,d=Math.hypot(dx,dy);
+  if(d<130){st.x+=dx/(d||1)*340*dt;st.y+=dy/(d||1)*340*dt;}
+  if(d<30){st.got=true;G.xp++;
+   if(G.xp>=G.xpNext){G.xp=0;G.level++;G.xpNext=Math.round(G.xpNext*1.45);levelUp();}}}
+ G.stars=G.stars.filter(s=>!s.got);
+ for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}
+ G.parts=G.parts.filter(p=>p.life>0);
+ updateHud();
+}
+function catPos(i){
+ const a=G.t*2.2+i*(6.283/Math.max(1,G.catCount));
+ return{x:G.px+Math.cos(a)*58,y:G.py+34+Math.sin(a)*16};}
+// ---- three ground scenes (tibo-style top-down surface): datacenter floor /
+// city street at night / cloud circuit board. World-anchored scrolling ground,
+// fine noise, scattered decor with long shadows, dusk vignette. Code-drawn. ----
+function hash2(a,b){let h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h);}
+// fine noise speckle anchored to world coords
+function groundNoise(camX,camY,step,cols,seed){
+ const c0=Math.floor(camX/step)-1,c1=c0+Math.ceil(430/step)+2;
+ const r0=Math.floor(camY/step)-1,r1=r0+Math.ceil(844/step)+2;
+ for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
+  const h=hash2(c*3+seed,r*7-seed);
+  if(h<.42)continue;
+  const x=c*step-camX+h*step*.8,y=r*step-camY+hash2(c-seed,r+seed)*step*.8;
+  ctx.fillStyle=cols[Math.floor(h*97)%cols.length];
+  const s=h>.9?3:2;ctx.fillRect(x,y,s,s);}
+}
+// long soft shadow to lower-right (dusk sun), decor sits on top
+function longShadow(x,y,w,h,len){
+ ctx.fillStyle='rgba(6,4,18,.34)';
+ ctx.beginPath();
+ ctx.moveTo(x,y+h);ctx.lineTo(x+w,y+h);
+ ctx.lineTo(x+w+len,y+h+len*.55);ctx.lineTo(x+len,y+h+len*.55);
+ ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(6,4,18,.18)';
+ ctx.beginPath();
+ ctx.moveTo(x+w,y);ctx.lineTo(x+w,y+h);
+ ctx.lineTo(x+w+len,y+h+len*.55);ctx.lineTo(x+w+len,y+len*.55);
+ ctx.closePath();ctx.fill();
+}
+// scatter decor on a world grid; fn(x,y,h,t) draws one item, density 0..1
+function scatter(camX,camY,cw,ch,density,seed,fn,t){
+ const c0=Math.floor(camX/cw)-1,c1=c0+Math.ceil(430/cw)+2;
+ const r0=Math.floor(camY/ch)-1,r1=r0+Math.ceil(844/ch)+2;
+ for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
+  const h=hash2(c*11+seed,r*13-seed);
+  if(h>density)continue;
+  const x=c*cw-camX+hash2(c+seed,r)*cw*.55,y=r*ch-camY+hash2(c,r-seed)*ch*.55;
+  fn(x,y,h,t,c,r);}
+}
+function drawSceneDatacenter(camX,camY,t){
+ // deep blue-grey floor tiles, world-anchored checker + seams
+ ctx.fillStyle='#232c3d';ctx.fillRect(0,0,430,844);
+ const T=86,c0=Math.floor(camX/T)-1,r0=Math.floor(camY/T)-1;
+ for(let r=r0;r<=r0+12;r++)for(let c=c0;c<=c0+7;c++){
+  if((c+r)%2===0){ctx.fillStyle='#273349';ctx.fillRect(c*T-camX,r*T-camY,T,T);}
+  // vent slits on some tiles
+  if(hash2(c*5,r*9)>.78){ctx.fillStyle='rgba(10,16,28,.55)';
+   const x=c*T-camX+14,y=r*T-camY+58;
+   for(let i=0;i<4;i++)ctx.fillRect(x,y+i*6,58,3);}}
+ ctx.strokeStyle='rgba(8,12,22,.65)';ctx.lineWidth=2;ctx.beginPath();
+ for(let c=c0;c<=c0+7;c++){const x=c*T-camX;ctx.moveTo(x,0);ctx.lineTo(x,844);}
+ for(let r=r0;r<=r0+12;r++){const y=r*T-camY;ctx.moveTo(0,y);ctx.lineTo(430,y);}
+ ctx.stroke();
+ // cable slots: dark grooves with colored cables, every 3 tiles
+ const S=T*3,sr0=Math.floor(camY/S)-1;
+ for(let r=sr0;r<=sr0+5;r++){
+  const y=r*S-camY+T*1.5;
+  ctx.fillStyle='#141b29';ctx.fillRect(0,y-9,430,18);
+  ctx.fillStyle='rgba(90,160,255,.10)';ctx.fillRect(0,y-9,430,2);
+  const cols=['#2f9e8f','#c96a2e','#3a6fd8'];
+  for(let i=0;i<3;i++){ctx.strokeStyle=cols[i];ctx.lineWidth=2.4;ctx.beginPath();
+   for(let x=0;x<=430;x+=36){
+    const yy=y-4+i*4+Math.sin((x+camX)*.02+i*2.1+r)*1.6;
+    x?ctx.lineTo(x,yy):ctx.moveTo(x,yy);}
+   ctx.stroke();}}
+ groundNoise(camX,camY,24,['rgba(255,255,255,.045)','rgba(0,0,0,.16)','rgba(120,180,255,.05)'],3);
+ // server rack decor (top-down blocks) with long shadows + blinking LEDs
+ scatter(camX,camY,300,360,.78,17,(x,y,h,tt,c,r)=>{
+  const w=62+((h*97)%1)*22,hh=92+((h*57)%1)*36;
+  longShadow(x,y,w,hh,44);
+  ctx.fillStyle='#101827';ctx.beginPath();ctx.roundRect(x,y,w,hh,6);ctx.fill();
+  ctx.fillStyle='#1d2c46';ctx.beginPath();ctx.roundRect(x+4,y+4,w-8,hh-14,5);ctx.fill();
+  ctx.fillStyle='rgba(110,190,255,.20)';ctx.fillRect(x+8,y+8,w-16,7);
+  for(let i=0;i<6;i++){const sy=y+22+i*((hh-34)/6);
+   ctx.fillStyle='rgba(8,14,26,.85)';ctx.fillRect(x+8,sy,w-16,9);
+   for(let j=0;j<3;j++){
+    const on=hash2(c*13+j*7+i,r*17+i*3)>.45+.35*Math.sin(tt*2.4+hash2(c+j,r+i)*6.28);
+    ctx.fillStyle=on?(j===2?'rgba(255,190,60,.9)':'rgba(90,255,190,.85)'):'rgba(70,100,140,.4)';
+    ctx.beginPath();ctx.arc(x+15+j*12,sy+4.5,2.4,0,7);ctx.fill();}
+   ctx.fillStyle='rgba(140,210,255,.25)';ctx.fillRect(x+w-24,sy+2,10,2);ctx.fillRect(x+w-24,sy+6,10,2);}
+  ctx.strokeStyle='rgba(90,180,255,.35)';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.roundRect(x,y,w,hh,6);ctx.stroke();
+ },t);
+}
+function drawSceneCity(camX,camY,t){
+ // dark asphalt street at night
+ ctx.fillStyle='#26262e';ctx.fillRect(0,0,430,844);
+ groundNoise(camX,camY,22,['rgba(255,255,255,.05)','rgba(0,0,0,.20)','rgba(180,190,220,.045)'],8);
+ // pavement slabs grid, subtle
+ const T=118,c0=Math.floor(camX/T)-1,r0=Math.floor(camY/T)-1;
+ ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;ctx.beginPath();
+ for(let c=c0;c<=c0+6;c++){const x=c*T-camX;ctx.moveTo(x,0);ctx.lineTo(x,844);}
+ for(let r=r0;r<=r0+9;r++){const y=r*T-camY;ctx.moveTo(0,y);ctx.lineTo(430,y);}
+ ctx.stroke();
+ // lane dashes: vertical roads every 430 world px
+ const R=430,rc0=Math.floor(camX/R)-1;
+ for(let c=rc0;c<=rc0+3;c++){
+  const x=c*R-camX+R*.5;
+  ctx.fillStyle='rgba(240,220,150,.34)';
+  const dy=-(((camY%76)+76)%76);
+  for(let y=dy-76;y<844;y+=76)ctx.fillRect(x-3,y,6,40);}
+ // crosswalk patches + manholes, world-scattered
+ scatter(camX,camY,430,560,.55,29,(x,y,h)=>{
+  ctx.fillStyle='rgba(235,238,245,.30)';
+  for(let i=0;i<5;i++)ctx.fillRect(x+i*34,y,22,86);
+  ctx.fillStyle='rgba(0,0,0,.18)';
+  for(let i=0;i<5;i++)ctx.fillRect(x+i*34,y+80,22,6);
+ },t);
+ scatter(camX,camY,300,360,.5,41,(x,y,h)=>{
+  ctx.fillStyle='#1b1b22';ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(200,210,230,.28)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(200,210,230,.30)';
+  for(let i=0;i<4;i++)ctx.fillRect(x-8+i*5,y-1.5,3,3);
+ },t);
+ // rooftop blocks at street edge + planters, long shadows
+ scatter(camX,camY,350,430,.62,53,(x,y,h,tt,c,r)=>{
+  const w=104+((h*89)%1)*40,hh=76+((h*61)%1)*30;
+  longShadow(x,y,w,hh,52);
+  ctx.fillStyle='#17171f';ctx.beginPath();ctx.roundRect(x,y,w,hh,5);ctx.fill();
+  ctx.fillStyle='#23232e';ctx.beginPath();ctx.roundRect(x+6,y+6,w-12,hh-12,4);ctx.fill();
+  ctx.strokeStyle='rgba(255,214,120,.30)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(x+6,y+6,w-12,hh-12,4);ctx.stroke();
+  // rooftop AC boxes + a lit skylight
+  ctx.fillStyle='#2e2e3a';ctx.fillRect(x+14,y+14,26,20);ctx.fillRect(x+w-44,y+hh-34,24,18);
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(x+17,y+17,20,3);ctx.fillRect(x+17,y+23,20,3);
+  ctx.fillStyle='rgba(255,214,120,'+(.5+.3*Math.sin(tt*1.7+h*9))+')';
+  ctx.fillRect(x+w*.42,y+hh*.38,20,14);
+ },t);
+ scatter(camX,camY,260,330,.4,67,(x,y,h)=>{
+  longShadow(x-16,y-8,32,26,34);
+  ctx.fillStyle='#1e2b1e';ctx.beginPath();ctx.arc(x,y,19,0,7);ctx.fill();
+  ctx.fillStyle='#2c4a2c';ctx.beginPath();ctx.arc(x-5,y-5,13,0,7);ctx.fill();
+  ctx.fillStyle='#3a6338';ctx.beginPath();ctx.arc(x+6,y+3,9,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,150,180,.75)';
+  for(let i=0;i<4;i++){const a=h*20+i*1.7;
+   ctx.beginPath();ctx.arc(x+Math.cos(a)*11,y+Math.sin(a)*9,2.2,0,7);ctx.fill();}
+ },t);
+ // street lamps: warm glow pools (drawn over ground, under actors)
+ scatter(camX,camY,360,440,.6,71,(x,y,h,tt)=>{
+  const fl=.9+.1*Math.sin(tt*7+h*40);
+  const g=ctx.createRadialGradient(x,y,0,x,y,105);
+  g.addColorStop(0,'rgba(255,196,96,'+(.30*fl)+')');
+  g.addColorStop(.55,'rgba(255,170,70,'+(.12*fl)+')');
+  g.addColorStop(1,'rgba(255,170,70,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,105,0,7);ctx.fill();
+  longShadow(x-3,y-3,6,6,40);
+  ctx.fillStyle='#3a3a44';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();
+  ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill();
+ },t);
+}
+function drawSceneCore(camX,camY,t){
+ // deep purple circuit board surface
+ ctx.fillStyle='#241038';ctx.fillRect(0,0,430,844);
+ const T=64,c0=Math.floor(camX/T)-1,r0=Math.floor(camY/T)-1;
+ for(let r=r0;r<=r0+16;r++)for(let c=c0;c<=c0+9;c++){
+  if((c+r)%2===0){ctx.fillStyle='#281343';ctx.fillRect(c*T-camX,r*T-camY,T,T);}}
+ groundNoise(camX,camY,24,['rgba(220,170,255,.05)','rgba(0,0,0,.18)','rgba(110,230,255,.045)'],13);
+ // circuit traces with elbows + gold pads, deterministic per cell
+ ctx.lineWidth=3;ctx.lineCap='round';
+ for(let r=r0;r<=r0+15;r++)for(let c=c0;c<=c0+8;c++){
+  const h=hash2(c*7+3,r*11-5);if(h<.34)continue;
+  const x=c*T-camX,y=r*T-camY;
+  ctx.strokeStyle=h>.8?'rgba(110,230,255,.34)':'rgba(170,110,255,.30)';
+  ctx.beginPath();
+  if(h<.55){ctx.moveTo(x,y+32);ctx.lineTo(x+32,y+32);ctx.lineTo(x+32,y+64);}
+  else if(h<.75){ctx.moveTo(x+32,y);ctx.lineTo(x+32,y+32);ctx.lineTo(x+64,y+32);}
+  else{ctx.moveTo(x,y+16);ctx.lineTo(x+48,y+16);ctx.lineTo(x+48,y+48);ctx.lineTo(x+64,y+48);}
+  ctx.stroke();
+  ctx.fillStyle='rgba(255,205,90,.75)';
+  ctx.beginPath();ctx.arc(x+32,y+32,3.4,0,7);ctx.fill();
+  ctx.fillStyle='rgba(20,6,36,.9)';
+  ctx.beginPath();ctx.arc(x+32,y+32,1.5,0,7);ctx.fill();}
+ // glowing data nodes pulsing
+ scatter(camX,camY,190,240,.5,83,(x,y,h,tt)=>{
+  const p=.5+.5*Math.sin(tt*2.6+h*20);
+  ctx.fillStyle='rgba(110,230,255,'+(.10+.14*p)+')';
+  ctx.beginPath();ctx.arc(x,y,13+5*p,0,7);ctx.fill();
+  ctx.fillStyle='rgba(170,245,255,'+(.55+.45*p)+')';
+  ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();
+ },t);
+ // chip decor with pins + long shadows
+ scatter(camX,camY,320,390,.68,97,(x,y,h,tt,c,r)=>{
+  const w=72+((h*83)%1)*30,hh=54+((h*59)%1)*24;
+  longShadow(x,y,w,hh,46);
+  ctx.fillStyle='rgba(200,205,220,.8)';
+  for(let i=0;i<6;i++){const px=x+8+i*((w-16)/5);
+   ctx.fillRect(px-2,y-7,4,7);ctx.fillRect(px-2,y+hh,4,7);}
+  for(let i=0;i<4;i++){const py=y+8+i*((hh-16)/3);
+   ctx.fillRect(x-7,py-2,7,4);ctx.fillRect(x+w,py-2,7,4);}
+  ctx.fillStyle='#12081f';ctx.beginPath();ctx.roundRect(x,y,w,hh,5);ctx.fill();
+  ctx.fillStyle='#1e1033';ctx.beginPath();ctx.roundRect(x+4,y+4,w-8,hh-8,4);ctx.fill();
+  ctx.fillStyle='rgba(255,205,90,.9)';ctx.beginPath();ctx.arc(x+13,y+13,4,0,7);ctx.fill();
+  ctx.fillStyle='rgba(220,190,255,.45)';
+  ctx.fillRect(x+24,y+11,w-36,4);ctx.fillRect(x+24,y+20,(w-36)*.66,4);
+  ctx.fillStyle='rgba(110,230,255,'+(.5+.5*Math.sin(tt*3+h*14))+')';
+  ctx.fillRect(x+12,y+hh-14,w-24,3);
+  ctx.strokeStyle='rgba(190,120,255,.45)';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.roundRect(x,y,w,hh,5);ctx.stroke();
+ },t);
+ // capacitor cans
+ scatter(camX,camY,280,350,.4,103,(x,y,h)=>{
+  longShadow(x-13,y-6,26,20,36);
+  ctx.fillStyle='#2c1650';ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill();
+  ctx.fillStyle='#45247a';ctx.beginPath();ctx.arc(x,y-3,14,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#c9cede';ctx.beginPath();ctx.arc(x,y-8,9,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(60,40,90,.8)';ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(x-6,y-8);ctx.lineTo(x+6,y-8);ctx.moveTo(x,y-14);ctx.lineTo(x,y-2);ctx.stroke();
+ },t);
+}
+const SCENE_DRAW=[drawSceneDatacenter,drawSceneCity,drawSceneCore];
+// dusk vignette: warm top light, darkened edges (tibo-style)
+let duskGrad=null;
+function drawDusk(){
+ if(!duskGrad){
+  duskGrad=ctx.createRadialGradient(215,400,210,215,430,580);
+  duskGrad.addColorStop(0,'rgba(30,10,40,0)');
+  duskGrad.addColorStop(.72,'rgba(26,10,38,.16)');
+  duskGrad.addColorStop(1,'rgba(16,6,30,.46)');}
+ ctx.fillStyle=duskGrad;ctx.fillRect(0,0,430,844);
+ const boss=G&&G.boss;
+ if(boss){const va=.10+.05*Math.sin((G?G.t:0)*4);
+  const vg=ctx.createRadialGradient(215,422,250,215,422,560);
+  vg.addColorStop(0,'rgba(60,0,40,0)');vg.addColorStop(1,'rgba(70,0,50,'+va+')');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,430,844);}
+}
+function drawBackground(camX,camY){
+ const t=G?G.t:performance.now()/1000;
+ if(!G){SCENE_DRAW[0](0,0,t);drawDusk();return;}
+ if(G.sceneFadeT<1&&G.sceneFrom!==G.sceneIdx){
+  SCENE_DRAW[G.sceneFrom](camX,camY,t);
+  ctx.save();ctx.globalAlpha=G.sceneFadeT;
+  SCENE_DRAW[G.sceneIdx](camX,camY,t);ctx.restore();
+ }else SCENE_DRAW[G.sceneIdx](camX,camY,t);
+ drawDusk();
+}
+function drawSceneBanner(){
+ const b=G&&G.sceneBanner;if(!b||b.life<=0)return;
+ const age=2.4-b.life,a=Math.min(1,age/.35)*Math.min(1,b.life/.6);
+ ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';
+ ctx.strokeStyle='rgba(255,212,0,.85)';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(60,262);ctx.lineTo(150,262);
+ ctx.moveTo(280,262);ctx.lineTo(370,262);ctx.stroke();
+ ctx.fillStyle='#ffd400';ctx.font='900 17px sans-serif';
+ ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=6;
+ ctx.fillText('— '+b.sub+' —',215,268);
+ ctx.fillStyle='#fff';ctx.font='900 46px sans-serif';
+ ctx.shadowColor='rgba(120,60,255,.9)';ctx.shadowBlur=18;
+ ctx.fillText(b.text,215,322);
+ ctx.restore();
+}
+function drawEnemy(e,sx,sy){
+ ctx.save();ctx.translate(sx,sy+Math.sin(e.wob)*3.5);
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,32,24,7,0,0,7);ctx.fill();
+ if(e.golden){ctx.fillStyle='rgba(255,212,0,.35)';ctx.beginPath();ctx.arc(0,-6,40,0,7);ctx.fill();}
+ drawSprite(ctx,e.ghost?'ghost':'paper',0,-4,e.golden?80:74,e.x>G.px,0,false);
+ if(e.golden){ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText('✨',-28,-38);ctx.fillText('✨',28,-30);}
+ ctx.restore();
+ const label=e.golden?'金色幻觉 '+Math.ceil(e.ttl)+'s':e.ghost?'幻觉':'假新闻';
+ ctx.font='bold 12px sans-serif';const tw=ctx.measureText(label).width+14;
+ ctx.fillStyle=e.golden?'rgba(255,170,0,.92)':'rgba(10,10,26,.78)';
+ ctx.beginPath();ctx.roundRect(sx-tw/2,sy-62,tw,19,9);ctx.fill();
+ ctx.fillStyle=e.golden?'#231a00':'#ffd400';ctx.textAlign='center';ctx.fillText(label,sx,sy-48);
+ if(e.hp<e.maxhp){ctx.fillStyle='#22253f';ctx.fillRect(sx-22,sy-44,44,5);
+  ctx.fillStyle='#7ee9c2';ctx.fillRect(sx-22,sy-44,44*Math.max(0,e.hp/e.maxhp),5);}
+}
+function draw(){
+ if(!G){drawBackground(0,0);requestAnimationFrame(draw);return;}
+ const shx=G.shake?(Math.random()-.5)*G.shake:0,shy=G.shake?(Math.random()-.5)*G.shake:0;
+ const camX=G.px-215+shx,camY=G.py-430+shy;
+ drawBackground(camX,camY);
+ const S=(x,y)=>[x-camX,y-camY];
+ for(const st of G.stars){const[x,y]=S(st.x,st.y);
+  ctx.fillStyle='#ffd400';ctx.save();ctx.translate(x,y);ctx.rotate(G.t*3);
+  ctx.fillRect(-3,-9,6,18);ctx.fillRect(-9,-3,18,6);ctx.restore();}
+ for(const ch of G.chests){const[x,y]=S(ch.x,ch.y+Math.sin(ch.wob)*4);
+  ctx.fillStyle='rgba(255,212,0,.28)';ctx.beginPath();ctx.arc(x,y,30,0,7);ctx.fill();
+  ctx.fillStyle='#8a4d00';ctx.fillRect(x-20,y-8,40,26);
+  ctx.fillStyle='#ffb800';ctx.beginPath();ctx.arc(x,y-8,20,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#ffd400';ctx.fillRect(x-4,y-24,8,42);
+  ctx.fillStyle='#fff3a6';ctx.fillRect(x-7,y-6,14,13);
+  ctx.fillStyle='#7a4d00';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('?',x,y+5);
+  ctx.fillStyle='#ffd400';ctx.font='bold 12px sans-serif';ctx.fillText('开源权重',x,y-36);}
+ for(const pr of G.prompts){const[x,y]=S(pr.x,pr.y+Math.sin(pr.wob)*4);
+  ctx.fillStyle='rgba(126,233,194,.3)';ctx.beginPath();ctx.arc(x,y,28,0,7);ctx.fill();
+  ctx.fillStyle='#eafff5';ctx.strokeStyle='#2a9d74';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.roundRect(x-15,y-19,30,38,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2a9d74';ctx.font='900 13px sans-serif';ctx.textAlign='center';
+  ctx.fillText('提示',x,y-2);ctx.fillText('词',x,y+14);
+  ctx.fillStyle='#7ee9c2';ctx.font='bold 12px sans-serif';ctx.fillText('📝提示词',x,y-32);}
+ for(const z of G.bossZones){const[x,y]=S(z.x,z.y),p=1-z.t/z.max;
+  ctx.fillStyle='rgba(255,60,60,.16)';ctx.beginPath();ctx.arc(x,y,z.r,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,60,60,.4)';ctx.beginPath();ctx.arc(x,y,z.r*p,0,7);ctx.fill();
+  ctx.strokeStyle='#ff5c5c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,z.r,0,7);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='900 17px sans-serif';ctx.textAlign='center';ctx.fillText('!',x,y+6);}
+ const sorted=[...G.enemies].sort((a,b)=>a.y-b.y);
+ for(const e of sorted){const[x,y]=S(e.x,e.y);if(x>-60&&x<490&&y>-60&&y<904)drawEnemy(e,x,y);}
+ if(G.bossSafe){const[x,y]=S(G.bossSafe.x,G.bossSafe.y);
+  ctx.fillStyle='rgba(60,255,150,.14)';ctx.beginPath();ctx.arc(x,y,G.bossSafe.r,0,7);ctx.fill();
+  ctx.strokeStyle='#3cff96';ctx.lineWidth=3;ctx.setLineDash([9,7]);
+  ctx.beginPath();ctx.arc(x,y,G.bossSafe.r,0,7);ctx.stroke();ctx.setLineDash([]);
+  ctx.font='900 16px sans-serif';ctx.textAlign='center';
+  ctx.fillStyle='rgba(4,20,12,.85)';ctx.beginPath();
+  ctx.roundRect(x-46,y-G.bossSafe.r-30,92,24,12);ctx.fill();
+  ctx.fillStyle='#3cff96';ctx.fillText('🟢安全区',x,y-G.bossSafe.r-13);}
+ for(const bm of G.bossBeams){const[x,y]=S(bm.x,bm.y),warn=bm.t>0;
+  ctx.save();ctx.translate(x,y);ctx.rotate(bm.ang);
+  ctx.fillStyle=warn?'rgba(255,180,80,.18)':'rgba(255,190,90,.85)';
+  ctx.fillRect(0,-bm.w/2,bm.len,bm.w);
+  if(!warn){ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(0,-7,bm.len,14);}
+  ctx.strokeStyle='#ffb450';ctx.lineWidth=2;ctx.setLineDash(warn?[10,8]:[]);
+  ctx.strokeRect(0,-bm.w/2,bm.len,bm.w);ctx.restore();}
+ for(let i=0;i<G.catCount;i++){const p=catPos(i),[x,y]=S(p.x,p.y);
+  drawSprite(ctx,'cat',x,y,52,G.face<0,Math.abs(Math.sin(G.t*9+i))* -5,false);}
+ if(isCatSleeping()){const p=catPos(0),[x,y]=S(p.x,p.y),now=performance.now();
+  ctx.textAlign='center';
+  for(let i=0;i<3;i++){const ph=((now/1100)+i/3)%1;
+   ctx.globalAlpha=1-ph;ctx.fillStyle='#bfe3ff';
+   ctx.font='900 '+(15+ph*17)+'px sans-serif';
+   ctx.fillText('Z',x+24+ph*20,y-34-ph*46);}
+  ctx.globalAlpha=1;}
+ for(const c of G.companions){const[x,y]=S(c.x,c.y);
+  drawSprite(ctx,c.id,x,y,78,G.face<0,Math.abs(Math.sin(G.t*8))* -6,false);}
+ if(G.darioHelper){const h=G.darioHelper,[x,y]=S(h.x,h.y);
+  ctx.fillStyle='rgba(255,180,80,.25)';ctx.beginPath();ctx.arc(x,y,52,0,7);ctx.fill();
+  drawSprite(ctx,'claude',x,y,84,h.x>G.px,Math.abs(Math.sin(h.wob))* -5,false);
+  ctx.fillStyle='#ffb450';ctx.font='900 14px sans-serif';ctx.textAlign='center';
+  ctx.fillText('大小姐·助阵中',x,y-66);
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x-39,y-60,78,9);
+  ctx.fillStyle='#ffb450';ctx.fillRect(x-37,y-58,74*Math.max(0,h.hp/h.maxhp),5);}
+ if(G.boss){const b=G.boss,[x,y]=S(b.x,b.y);
+  if(b.charge){const a=b.charge.ang;
+   ctx.save();ctx.translate(x,y-14);ctx.rotate(a);
+   ctx.fillStyle=b.charge.kind==='dash'?'rgba(255,228,92,.2)':'rgba(255,180,80,.2)';
+   ctx.fillRect(0,-17,560,34);
+   ctx.strokeStyle=b.charge.kind==='dash'?'#ffe45c':'#ffb450';ctx.lineWidth=2;
+   ctx.setLineDash([10,8]);ctx.strokeRect(0,-17,560,34);ctx.restore();
+   ctx.fillStyle='#fff';ctx.font='900 22px sans-serif';ctx.textAlign='center';
+   ctx.fillText('!',x,y-96);}
+  ctx.fillStyle=b.ultState?'rgba(255,30,60,.42)':b.enraged?'rgba(255,60,60,.34)':'rgba(196,77,255,.25)';
+  ctx.beginPath();ctx.arc(x,y,b.ultState?80:b.enraged?70:62,0,7);ctx.fill();
+  if(b.charge&&Math.floor(G.t*14)%2===0){
+   ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(x,y-14,30,0,7);ctx.fill();}
+  drawSprite(ctx,b.id,x,y,b.id==='dario'?132:118,b.x>G.px,Math.abs(Math.sin(b.wob))* -5,false);
+  if(b.id==='grok')for(let i=0;i<(b.axeN||2);i++){const a=b.orbitAng+i*6.283/(b.axeN||2);
+   const ax=x+Math.cos(a)*92,ay=y+Math.sin(a)*92;
+   ctx.save();ctx.translate(ax,ay);ctx.rotate(a*2.4);
+   ctx.fillStyle='#8a5a2b';ctx.fillRect(-3,-20,6,40);
+   ctx.fillStyle='#dfe6f2';ctx.beginPath();ctx.moveTo(3,-20);ctx.quadraticCurveTo(26,-8,20,12);
+   ctx.quadraticCurveTo(10,2,3,4);ctx.closePath();ctx.fill();
+   ctx.beginPath();ctx.moveTo(-3,20);ctx.quadraticCurveTo(-26,8,-20,-12);
+   ctx.quadraticCurveTo(-10,-2,-3,-4);ctx.closePath();ctx.fill();ctx.restore();}
+  if(b.ultState){ctx.fillStyle='#ff2e4d';ctx.font='900 19px sans-serif';ctx.textAlign='center';
+   ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=4;
+   const ut=b.ultState.phase==='warn'?'💢大招蓄力！':'💢大招释放中！';
+   ctx.strokeText(ut,x,y-82);ctx.fillText(ut,x,y-82);}
+  else if(b.enraged){ctx.fillStyle='#ff5c5c';ctx.font='900 16px sans-serif';ctx.textAlign='center';
+   ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3;
+   ctx.strokeText('🔥狂暴',x,y-82);ctx.fillText('🔥狂暴',x,y-82);}}
+ {const[x,y]=S(G.px,G.py);
+  const rp=1+.07*Math.sin(G.t*5);
+  ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();ctx.ellipse(x+4,y+38,30*rp,9*rp,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(80,255,170,.95)';ctx.lineWidth=3.4;
+  ctx.beginPath();ctx.ellipse(x,y+36,30*rp,10*rp,0,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.ellipse(x,y+36,24*rp,7.6*rp,0,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(255,212,0,.14)';ctx.beginPath();ctx.ellipse(x,y+34,34,10,0,0,7);ctx.fill();
+  drawSprite(ctx,selected,x,y,86,G.face<0,Math.abs(Math.sin(G.t*9))* -7,false);}
+ for(const s of G.shots){const[x,y]=S(s.x,s.y);
+  if(s.text){ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(s.vy,s.vx));
+   ctx.fillStyle='#ffd400';ctx.fillRect(-17,-11,34,22);
+   ctx.fillStyle='#231a00';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(s.text,0,5);ctx.restore();}
+  else{ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(x,y,s.r,0,7);ctx.fill();
+   ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(x-s.r*.3,y-s.r*.3,s.r*.38,0,7);ctx.fill();}}
+ for(const s of G.bossShots){const[x,y]=S(s.x,s.y);
+  ctx.save();ctx.translate(x,y);
+  if(s.kind==='dario'){ctx.rotate(Math.sin(G.t*7+s.x)*.35);
+   ctx.fillStyle='#fff3d6';ctx.fillRect(-11,-14,22,28);
+   ctx.strokeStyle='#7a4d00';ctx.lineWidth=2;ctx.strokeRect(-11,-14,22,28);
+   ctx.fillStyle='#7a4d00';ctx.font='900 13px sans-serif';ctx.textAlign='center';ctx.fillText('规',0,5);}
+  else if(s.kind==='doubao'){ctx.rotate(Math.atan2(s.vy,s.vx));
+   ctx.fillStyle='#fff';ctx.fillRect(-11,-8,22,16);
+   ctx.fillStyle='#ff7a59';ctx.fillRect(-11,-8,22,5);
+   ctx.fillStyle='#333';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillText('工牌',0,6);}
+  else if(s.kind==='qwen'){ctx.rotate(Math.atan2(s.vy,s.vx));
+   ctx.fillStyle='rgba(196,77,255,.85)';ctx.beginPath();
+   ctx.moveTo(-14,0);ctx.quadraticCurveTo(6,-15,17,0);ctx.quadraticCurveTo(6,15,-14,0);ctx.fill();}
+  else{ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(0,0,s.r,0,7);ctx.fill();
+   ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();
+   ctx.arc(-s.r*.32,-s.r*.32,s.r*.34,0,7);ctx.fill();}
+  ctx.restore();}
+ for(const p of G.parts){const[x,y]=S(p.x,p.y);ctx.fillStyle=p.color;ctx.fillRect(x-3,y-3,6,6);}
+ for(const f of G.floaters){const[x,y]=S(f.x,f.y);ctx.globalAlpha=Math.min(1,f.life*1.6);
+  ctx.fillStyle=f.color;ctx.font='900 '+f.size+'px sans-serif';ctx.textAlign='center';
+  ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3;ctx.strokeText(f.text,x,y);ctx.fillText(f.text,x,y);ctx.globalAlpha=1;}
+ drawSceneBanner();
+ if(G.ultFx)drawUltFx();
+ if(drag){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(drag.sx,drag.sy,34,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(255,212,0,.8)';ctx.beginPath();ctx.arc(drag.x,drag.y,15,0,7);ctx.fill();}
+ requestAnimationFrame(draw);
+}
+function loop(ts){SFX.pump();let dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;if(G&&G.hp>0&&G.hp<=25&&!G.paused)dt*=.45;update(dt);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);requestAnimationFrame(draw);
+// input
+function pos(e){const r=cv.getBoundingClientRect();
+ return{x:(e.clientX-r.left)*430/r.width,y:(e.clientY-r.top)*844/r.height};}
+cv.addEventListener('pointerdown',e=>{const p=pos(e);drag={sx:p.x,sy:p.y,x:p.x,y:p.y};
+ if(G&&!G.paused&&!G.over&&Math.hypot(p.x-215,p.y-430)<95)pokeHero();});
+cv.addEventListener('pointermove',e=>{if(drag){const p=pos(e);drag.x=p.x;drag.y=p.y;}});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+// screenshot/demo hooks: ?screen=select|battle|boss|dialog
+const q=new URLSearchParams(location.search);
+if(q.get('unlock')==='all'){collection=AI.slice();}
+if(q.get('screen')==='select'){renderSelect();show('select');}
+if(q.get('screen')==='settings'){openSettings();}
+if(q.get('screen')==='shop'){wallet.coins=Math.max(wallet.coins,640);
+ wallet.shop=Object.assign({hp:2,speed:1,dmg:1,cat:1,chest:1},wallet.shop);
+ saveWallet();openShop('start');}
+if(['battle','boss','dialog','bossatk','bossult','ult','scene1','scene2','scene3'].includes(q.get('screen'))){
+ startGame();G.t=['battle','ult'].includes(q.get('screen'))?35:q.get('screen')==='scene1'?30:q.get('screen')==='scene2'?90:q.get('screen')==='scene3'?150:59.9;
+ for(let i=0;i<16;i++){spawnEnemy(false,true);
+  const e=G.enemies[G.enemies.length-1],a=i/16*6.283;
+  e.x=G.px+Math.cos(a)*(120+(i%3)*46);e.y=G.py+Math.sin(a)*(120+(i%3)*46)*.82;}
+ spawnEnemy(true,true);{const e=G.enemies[G.enemies.length-1];e.x=G.px+168;e.y=G.py-215;}
+ G.chests.push({x:G.px-118,y:G.py+128,wob:0});G.prompts.push({x:G.px+118,y:G.py+128,wob:0});
+ G.combo=18;G.comboT=3;G.maxCombo=18;G.score=2680;G.coins=340;G.ult=72;
+ G.floaters.push({x:G.px+40,y:G.py-96,text:'+150',color:'#ffd400',life:9,vy:0,size:22});
+ G.companions.push({id:'gemini',cd:0,x:G.px-70,y:G.py+30});updateHud();
+ if(q.get('screen')==='ult'){const hero=q.get('hero');
+  if(hero&&PLAYER_ULT[hero])selected=hero;
+  for(const e of G.enemies)e.hp=e.maxhp=99999;
+  G.ult=100;castPlayerUlt();
+  for(let i=0;i<12;i++)update(1/30);
+  G.hp=G.maxhp;G.hurtCd=99;G.combo=19;G.comboT=99;
+  G.paused=true;updateHud();}
+ if(q.get('screen')&&q.get('screen').startsWith('scene')){
+  G.sceneIdx=sceneFor(G.t);G.sceneFrom=G.sceneIdx;G.sceneFadeT=1;
+  G.sceneBanner={text:SCENE_NAMES[G.sceneIdx],
+   sub:['第一幕','第二幕','最终幕'][G.sceneIdx],life:1.7};
+  G.hp=G.maxhp;G.hurtCd=99;G.combo=18;G.comboT=99;G.paused=true;updateHud();}
+ else if(q.get('screen')!=='battle'&&q.get('screen')!=='ult'){G.t=60;
+  if(q.get('screen')==='bossult'){G.bossQueue=['deepseek'];spawnBoss();$('dlgSkip').click();
+   G.boss.x=G.px-108;G.boss.y=G.py-248;G.boss.hp=G.boss.maxhp*.28;G.hp=G.maxhp;G.hurtCd=99;
+   G.combo=19;G.comboT=99;bossUpdate(.01);
+   for(let i=0;i<46;i++){bossUpdate(1/30);bossProjectilesUpdate(1/30);}
+   G.boss.x=G.px-108;G.boss.y=G.py-248;G.hp=G.maxhp;G.hurtCd=99;G.combo=19;G.comboT=99;
+   G.floaters=[{x:G.px+40,y:G.py-96,text:'+150',color:'#ffd400',life:9,vy:0,size:22}];
+   showUltBanner(G.boss);G.paused=true;updateHud();}
+  else if(q.get('screen')==='bossatk'){G.bossQueue=['deepseek'];spawnBoss();$('dlgSkip').click();
+   G.boss.x=G.px+150;G.boss.y=G.py-185;G.boss.hp=G.boss.maxhp*.42;
+   G.boss.atkCd=0;bossUpdate(.01);
+   for(let i=0;i<14;i++)bossProjectilesUpdate(1/30);
+   G.boss.x=G.px+150;G.boss.y=G.py-185;G.boss.sp=0;G.combo=18;G.comboT=99;
+   bossZone(G.px-95,G.py+135,80,2.6,34,'#4da3ff');G.hp=G.maxhp;G.hurtCd=99;$('toast').textContent='大肥鱼水泡三连+溅射圈，小心！';updateHud();}
+  else spawnBoss();}
+}
+window.__test={get G(){return G},startGame,pickupLine,pickupPrompt,PICKUP_LINES,SHOP,spawnBoss,spawnEnemy,levelUp,buyItem,shopLv,rareChestP,castPlayerUlt,PLAYER_ULT,sceneFor,SCENE_NAMES,EggFx,pokeHero,catFish,comboEgg,onGoldenKill,isCatSleeping,spinStartHero,startFinalBattle,refreshFinalBtn,get goldenCount(){return goldenCount},
+ get wallet(){return wallet},
+ get collection(){return collection},select:id=>{selected=id}};
+if(q.get('test')==='1'){
+ const out=[];const ok=(n,c)=>out.push((c?'PASS ':'FAIL ')+n);
+ try{
+  startGame();keys.d=true;
+  for(let i=0;i<600;i++)update(1/30);
+  keys.d=false;
+  ok('move',G.px>100);ok('enemies spawned',G.enemies.length>0||G.kills>0);
+  ok('shots fired',G.shots.length>=0&&G.t>19);
+  spawnBoss();ok('boss dialog paused',G.paused&&!!G.boss);
+  $('dialog').click();$('dialog').click();$('dialog').click();ok('dialog resume',!G.paused);
+  const bossId=G.boss.id;G.boss.hp=0;update(1/30);
+  ok('capture dialog',G.paused&&G.captured.includes(bossId));
+  $('dialog').click();$('dialog').click();ok('gamble choice shown',!$('gamble').classList.contains('hidden'));
+  $('riskBtn').click();ok('risk double',G.rewardMul===2&&!G.paused);
+  ok('companion joined',G.companions.some(c=>c.id===bossId));
+  ok('unlocked',collection.includes(bossId));
+  levelUp();ok('levelup choices',document.querySelectorAll('#choices .choice').length===3);
+  document.querySelector('#choices .choice').click();ok('levelup resume',!G.paused);
+  for(const id of ORDER){selected=id;G.heroCd=0;fire(id,G.px,G.py);}
+  ok('all skills fire',G.shots.length>=8);
+  G.enemies=[];G.shots=[];G.combo=5;G.comboT=.01;update(.1);ok('combo breaks',G.combo===0);
+  const sc0=G.score;openChest({x:G.px,y:G.py});ok('chest reward',G.score>sc0);
+  spawnEnemy(true,true);ok('golden spawned',G.enemies.some(e=>e.golden));
+  ok('dex count no total',$('dex').textContent.includes('已收服')&&!$('dex').textContent.includes('/'));
+  ok('no next boss preview',!$('nextBoss'));
+  renderSelect();
+  ok('select only unlocked',document.querySelectorAll('#grid .card').length===1+collection.length&&
+   !document.querySelector('#grid .locked')&&!$('grid').textContent.includes('???'));
+  ok('boss dmg raised v10',BOSS_ATK.deepseek.dmg===25&&BOSS_ATK.claude.dmg===38&&BOSS_ATK.gpt.dmg===30&&
+   BOSS_ATK.gemini.dmg===21&&BOSS_ATK.grok.dmg===30&&BOSS_ATK.qwen.dmg===24&&BOSS_ATK.doubao.dmg===15);
+  ok('story dialogue counts',OPENING.length===3&&AI.every(id=>MEET[id].length===3&&
+   MEET[id][0].id===id&&MEET[id][1].id==='tuanzi'&&MEET[id][2].id===id&&CAPTURE_LINES[id].length===2));
+  // Per-hero opening / boss reply / result line (v12)
+  ok('openings per hero',ORDER.every(id=>OPENINGS[id]&&OPENINGS[id].length===3&&
+   OPENINGS[id][0].id===id&&OPENINGS[id][1].id==='cat'&&OPENINGS[id][2].id===id)&&
+   new Set(ORDER.map(id=>OPENINGS[id][0].text)).size===ORDER.length);
+  {const keepSel=selected;selected='claude';
+   const ml=meetLines('grok');
+   ok('boss reply is hero',ml.length===3&&ml[0].id==='grok'&&ml[1].id==='claude'&&
+    ml[1].text===HERO_REPLY.claude&&ml[2].id==='grok');
+   selected='tuanzi';
+   ok('boss reply tuanzi keeps hers',meetLines('grok')[1].id==='tuanzi'&&
+    meetLines('grok')[1].text===MEET.grok[1].text);
+   selected='doubao';startGame(true);
+   ok('opening shows hero', $('dlgName').textContent==='豆包豆姐'&&
+    $('dlgText').textContent.includes('包在我身上'));
+   $('dlgSkip').click();
+   G.coins=0;endGame(true);
+   ok('result line per hero',$('resultStats').textContent.includes('豆包豆姐')&&
+    $('resultStats').textContent.includes(RESULT_LINES.doubao.win));
+   selected=keepSel;startGame();}
+  {let storyDone=0;startGame();dialogSeq(OPENING,()=>storyDone++);
+   const first=$('dlgText').textContent;$('dialog').click();
+   const second=$('dlgName').textContent;$('dlgSkip').click();
+   ok('story advance + skip',first.includes('收回来')&&second==='橘猫'&&storyDone===1&&!G.paused);}
+  {const keepBoss=G.boss;G.bossShots=[];G.bossZones=[];
+   G.boss={id:'qwen',x:G.px+200,y:G.py};bossFire(G.boss);
+   const qsp=G.bossShots.map(sh=>Math.hypot(sh.vx,sh.vy));
+   G.boss={id:'deepseek',x:G.px+200,y:G.py};bossFire(G.boss);
+   ok('boss dodge harder v10',qsp.length===3&&qsp.every(v=>Math.abs(v-430)<1)&&
+    G.bossZones.length===2&&G.bossZones[0].r===88&&G.bossZones[0].max<=.65&&
+    ULT_GAP.gemini===.08&&ULT_GAP.qwen===.42);
+   G.boss=keepBoss;G.bossShots=[];G.bossZones=[];}
+  G.t=179.99;update(1/30);
+  G.t=179.99;update(1/30);ok('win at 180',G.over&&!$('result').classList.contains('hidden'));
+  // Boss attacks: every AI娘 fires her skill, hits hurt, half HP enrages
+  startGame();G.enemies=[];G.hp=100;
+  for(const id of AI){G.boss={id,x:G.px+230,y:G.py-60,hp:1000,maxhp:1000,r:44,sp:74,wob:0,
+    atkCd:0,burst:null,charge:null,dash:null,enraged:false,orbitAng:0,strafe:1,strafeT:9};
+   G.bossShots=[];G.bossZones=[];
+   let seen=0;
+   for(let i=0;i<90;i++){bossUpdate(1/30);bossProjectilesUpdate(1/30);
+    seen=Math.max(seen,G.bossShots.length+G.bossZones.length);}
+   ok('boss attacks '+id,seen>0||id==='grok');
+   G.boss.hp=400;bossUpdate(1/30);
+   ok('boss enrage '+id,G.boss.enraged);}
+  G.boss=null;G.bossShots=[{x:G.px,y:G.py,vx:0,vy:0,r:11,dmg:13,life:2,kind:'gemini',color:'#9a7bff'}];
+  G.hp=100;G.hurtCd=0;G.combo=9;bossProjectilesUpdate(1/30);
+  ok('boss shot hits & combo reset',G.hp<100&&G.combo===0);
+  endGame(true);
+  ok('result social proof',$('resultStats').textContent.includes('本地模拟'));
+  ok('result no total/remaining',!$('resultStats').textContent.includes('/9')&&!$('resultStats').textContent.includes('还差'));
+  // Boss ult: <=30% HP triggers once, banner, barrage, dmg 45-60, atk speed up after
+  startGame();G.enemies=[];G.hp=10000;G.maxhp=10000;
+  for(const id of AI){G.boss={id,x:G.px+230,y:G.py-80,hp:1000,maxhp:1000,r:44,sp:74,wob:0,
+    atkCd:9,burst:null,charge:null,dash:null,enraged:true,ultUsed:false,ultState:null,axeN:2,
+    orbitAng:0,strafe:1,strafeT:9};
+   G.bossShots=[];G.bossZones=[];G.bossBeams=[];G.bossSafe=null;G.hurtCd=0;
+   G.boss.hp=280;bossUpdate(1/30);
+   ok('boss ult triggers '+id,G.boss.ultUsed&&!!G.boss.ultState&&
+    !$('ultWarn').classList.contains('hidden')&&$('ultWarnText').textContent.includes(BOSS_ULT[id].line));
+   let seen=0,maxDmg=0;
+   for(let i=0;i<150;i++){bossUpdate(1/30);bossProjectilesUpdate(1/30);
+    seen=Math.max(seen,G.bossShots.length+G.bossZones.length+G.bossBeams.length);
+    for(const o of[...G.bossShots,...G.bossZones,...G.bossBeams])maxDmg=Math.max(maxDmg,o.dmg||0);}
+   ok('boss ult barrage '+id,seen>0||id==='grok');
+   ok('boss ult dmg 45-60 '+id,maxDmg<=60&&(id==='grok'||maxDmg>=45));
+   ok('boss ult ends '+id,!G.boss.ultState&&$('ultWarn').classList.contains('hidden'));
+   G.boss.hp=200;bossUpdate(1/30);
+   ok('boss ult only once '+id,!G.boss.ultState&&G.boss.ultUsed);
+   ok('boss atk faster after ult '+id,atkCdFor(G.boss)<BOSS_ATK[id].cd*.62);}
+  G.boss=null;G.bossShots=[];G.bossZones=[];G.bossBeams=[];G.bossSafe=null;hideUltBanner();
+  // Coin shop: buy / deduct / persist / apply next game / bank once
+  wallet.coins=1000;wallet.shop={};saveWallet();
+  ok('shop buy hp',buyItem('hp')&&shopLv('hp')===1&&wallet.coins===900);
+  ok('shop persisted',JSON.parse(localStorage.getItem(WKEY)).shop.hp===1);
+  wallet.coins=10;saveWallet();
+  ok('shop cannot afford',!buyItem('cat')&&shopLv('cat')===0&&wallet.coins===10);
+  wallet.shop.cat=2;wallet.coins=5000;saveWallet();
+  ok('shop maxed',!buyItem('cat')&&wallet.coins===5000);
+  wallet.shop={hp:1,speed:2,dmg:1,cat:1,ult:1,chest:2};wallet.coins=300;saveWallet();
+  startGame();
+  ok('shop applies hp',G.maxhp===120&&G.hp===120);
+  ok('shop applies speed/dmg/cat',G.speed>236&&G.dmgMul>1.09&&G.catCount===2);
+  ok('shop applies ult/rare',G.ultMul>1.14&&Math.abs(rareChestP()-.10)<1e-9);
+  G.coins=137;endGame(true);
+  ok('coins banked',wallet.coins===437&&JSON.parse(localStorage.getItem(WKEY)).coins===437);
+  endGame(true);
+  ok('coins banked once',wallet.coins===437);
+  openShop('result');
+  ok('shop ui renders',document.querySelectorAll('#shopList .shopItem').length===6&&
+   $('shopCoins').textContent==='437');
+  ok('sfx module',!!SFX&&typeof SFX.play==='function'&&typeof SFX.init==='function'&&!!$('muteBtn'));
+  const m0=SFX.muted;SFX.toggleMute();
+  ok('mute toggle',SFX.muted===!m0&&$('muteBtn').textContent===(SFX.muted?'🔇':'🔊'));
+  SFX.toggleMute();ok('mute toggle back',SFX.muted===m0);
+  SFX.setBgm('menu');const bgmMenu=SFX.bgmMode;
+  SFX.setBgm('boss');const bgmBoss=SFX.bgmMode;
+  SFX.setBgm('off');
+  ok('bgm modes',bgmMenu==='menu'&&bgmBoss==='boss'&&SFX.bgmMode==='off'&&!SFX.bgmTimer);
+  ok('mute btn top-left resident',!!$('muteBtn')&&!!$('settingsBtn'));
+  // Dual volume sliders (music / sfx separate, persisted)
+  openSettings();
+  ok('settings panel opens',!$('settings').classList.contains('hidden')&&
+   !!$('musicSlider')&&!!$('sfxSlider'));
+  SFX.setMusicVol(.4);SFX.setSfxVol(.7);
+  const savedA=JSON.parse(localStorage.getItem('tuanzi-ai-audio-v1'));
+  ok('dual sliders persist',Math.abs(savedA.music-.4)<1e-9&&Math.abs(savedA.sfx-.7)<1e-9&&
+   $('musicVal').textContent==='40%'&&$('sfxVal').textContent==='70%'&&
+   $('musicSlider').value==='40'&&$('sfxSlider').value==='70');
+  $('musicSlider').value='25';$('musicSlider').dispatchEvent(new Event('input'));
+  ok('music slider input',Math.abs(SFX.musicVol-.25)<1e-9);
+  SFX.setMusicVol(1);SFX.setSfxVol(1);
+  closeSettings();
+  ok('settings closes back', $('settings').classList.contains('hidden'));
+  // Vibration module + toggle (silent no-op where unsupported)
+  ok('vibe module',!!VIBE&&typeof VIBE.buzz==='function'&&
+   !!VIBE.patterns.hurt&&!!VIBE.patterns.boss&&!!VIBE.patterns.ultWarn&&
+   !!VIBE.patterns.capture&&!!VIBE.patterns.chest&&!!VIBE.patterns.ult);
+  VIBE.setOn(false);
+  ok('vibe toggle off persists',VIBE.on===false&&VIBE.buzz('hurt')===false&&
+   JSON.parse(localStorage.getItem('tuanzi-ai-audio-v1')).vibrate===false&&
+   $('vibeToggle').textContent.includes('关'));
+  VIBE.setOn(true);
+  ok('vibe toggle on persists',VIBE.on===true&&
+   JSON.parse(localStorage.getItem('tuanzi-ai-audio-v1')).vibrate===true);
+  // BGM long-run: fake clock, 3 simulated minutes of scheduling incl.
+  // throttled ticks and a suspend/resume cycle; notes must keep flowing
+  // with the timeline always ahead of the clock (no permanent stall).
+  {const realCtx=SFX.ctx,realTone=SFX.toneAt,realNoise=SFX.noiseAt;
+   let fakeT=0,noteCount=0,lastNoteT=-1,maxGap=0;
+   SFX.ctx={get currentTime(){return fakeT},state:'running',
+    resume(){this.state='running';return Promise.resolve();}};
+   SFX.toneAt=(f,t)=>{noteCount++;if(lastNoteT>=0)maxGap=Math.max(maxGap,t-lastNoteT);lastNoteT=t;};
+   SFX.noiseAt=(t)=>{noteCount++;};
+   SFX.unlocked=true;SFX.step=0;SFX.nextT=0;SFX.notes=0;
+   SFX.setBgm('battle');
+   let ahead=true;
+   for(let i=0;i<2000;i++){fakeT+=.09;SFX.schedule(); // 180s at 90ms ticks
+    if(SFX.nextT<fakeT)ahead=false;}
+   ok('bgm 3min continuous',ahead&&noteCount>800&&SFX.nextT>fakeT);
+   // throttled timer: 1s ticks for 30s (background-tab style)
+   const n0=noteCount;
+   for(let i=0;i<30;i++){fakeT+=1;SFX.schedule();}
+   ok('bgm survives throttled ticks',noteCount>n0+50&&SFX.nextT>fakeT);
+   // suspended context (iOS interrupt): schedule must trigger resume,
+   // then music continues instead of dying like v7
+   SFX.ctx.state='suspended';fakeT+=5;SFX.schedule();
+   const resumed=SFX.ctx.state==='running';
+   const n1=noteCount;
+   for(let i=0;i<100;i++){fakeT+=.09;SFX.schedule();}
+   ok('bgm resumes after suspend',resumed&&noteCount>n1+30&&SFX.nextT>fakeT);
+   // mode switches keep timeline (no restart/gap)
+   const stepBefore=SFX.step,nextBefore=SFX.nextT;
+   SFX.setBgm('boss');SFX.setBgm('battle');
+   ok('bgm mode switch keeps timeline',SFX.nextT>=nextBefore&&SFX.bgmMode==='battle');
+   // hotblood arrangement: battle/boss 144 BPM, menu slower light version,
+   // 6-bar Am-F-C-G-Am-G loop, note density menu < battle < boss
+   SFX.setBgm('menu');const bpmMenu=SFX.bgmBpm();
+   SFX.setBgm('battle');const bpmBattle=SFX.bgmBpm();
+   SFX.setBgm('boss');const bpmBoss=SFX.bgmBpm();
+   const density=m=>{SFX.bgmMode=m;let c=0;const keep=noteCount;
+    for(let st=0;st<16;st++)SFX.stepNote(st,fakeT+st);c=noteCount-keep;return c;};
+   const dMenu=density('menu'),dBattle=density('battle'),dBoss=density('boss');
+   ok('bgm hotblood 144 + menu light',bpmBattle===144&&bpmBoss===144&&
+    bpmMenu===112&&SFX.bgmSteps===96&&dMenu<dBattle&&dBattle<dBoss);
+   SFX.setBgm('battle');
+   SFX.setBgm('off');
+   SFX.ctx=realCtx;SFX.toneAt=realTone;SFX.noiseAt=realNoise;}
+  // Player ult cut-in: per-character name/kind, particles, slow-mo,
+  // damage unchanged (enemies 160 / boss 260, x dmgMul), show ends
+  selected='tuanzi';startGame();G.enemies=[];G.boss=null;G.hp=10000;G.maxhp=10000;
+  spawnEnemy(false,true);const ue=G.enemies[G.enemies.length-1];
+  ue.x=G.px+150;ue.y=G.py;ue.hp=ue.maxhp=10000;ue.sp=0;
+  G.boss={id:'claude',x:G.px+240,y:G.py-90,hp:10000,maxhp:10000,r:44,sp:0,wob:0,
+   atkCd:99,burst:null,charge:null,dash:null,enraged:false,ultUsed:false,ultState:null,
+   axeN:2,orbitAng:0,strafe:1,strafeT:9};
+  G.ult=50;
+  ok('ult cannot cast under 100',castPlayerUlt()===false&&!G.ultFx&&G.ult===50);
+  G.ult=100;const dmgE=160*G.dmgMul,dmgB=260*G.dmgMul;
+  ok('ult casts',castPlayerUlt()===true&&G.ult===0);
+  ok('ult fx tuanzi',!!G.ultFx&&G.ultFx.id==='tuanzi'&&G.ultFx.kind==='cards'&&
+   G.ultFx.parts.length>=40&&PLAYER_ULT.tuanzi.name==='辟谣卡片风暴');
+  ok('ult damage unchanged',Math.abs(ue.hp-(10000-dmgE))<.01&&
+   Math.abs(G.boss.hp-(10000-dmgB))<.01);
+  const tBefore=G.t;update(.1);
+  ok('ult slow-mo + fx clock',G.t-tBefore<.04&&Math.abs(G.ultFx.t-.1)<1e-9&&
+   G.ultFx.parts.length>40);
+  ok('ult fx dur 0.8s',G.ultFx.dur===0.8);
+  for(let i=0;i<16;i++)update(1/30); // fx clock ~0.63s, wave2 already fired
+  ok('ult fx alive at 0.63s + wave2',!!G.ultFx&&G.ultFx.t>.6&&G.ultFx.t<.8&&G.ultFx.wave2===true&&
+   G.ultFx.parts.length>20);
+  let ultSteps=0;for(let i=0;i<40&&G.ultFx;i++){update(1/30);ultSteps++;}
+  ok('ult fx ends ~0.8s',!G.ultFx&&ultSteps<=6);
+  const ultNames={tuanzi:'辟谣卡片风暴',deepseek:'鲸尾海啸',claude:'琥珀审判',
+   gpt:'白龙陨星',gemini:'双子星芒',grok:'旋风战斧',qwen:'折扇旋风',doubao:'工牌暴雨'};
+  const ultKinds={tuanzi:'cards',deepseek:'bubbles',claude:'pillars',gpt:'meteor',
+   gemini:'stars',grok:'axes',qwen:'fans',doubao:'badges'};
+  for(const id of ORDER){selected=id;G.ult=100;
+   ok('ult show '+id,castPlayerUlt()===true&&G.ultFx.id===id&&
+    G.ultFx.kind===ultKinds[id]&&PLAYER_ULT[id].name===ultNames[id]&&
+    G.ultFx.parts.length>=40&&G.ultFx.parts.every(pt=>pt.kind===ultKinds[id]));
+   G.ultFx=null;}
+  selected='tuanzi';G.boss=null;G.enemies=[];
+  // Three scenes: datacenter 0-60 / city 60-120 / core 120-180,
+  // crossfade ~1s + scene-name banner on switch
+  startGame();G.enemies=[];G.hp=10000;G.maxhp=10000;G.bossAt=[];G.xpNext=1e9;
+  ok('scene starts datacenter',G.sceneIdx===0&&sceneFor(0)===0&&sceneFor(59.9)===0&&
+   G.sceneBanner.text==='数据中心');
+  G.t=59.9;update(.2);
+  ok('scene switches city at 60',G.sceneIdx===1&&G.sceneFrom===0&&
+   G.sceneFadeT<1&&G.sceneBanner.text==='城市街道');
+  for(let i=0;i<40;i++)update(1/30);
+  ok('scene crossfade done ~1s',G.sceneFadeT===1&&G.sceneIdx===1);
+  G.t=119.9;update(.2);
+  ok('scene switches core at 120',G.sceneIdx===2&&G.sceneFrom===1&&
+   G.sceneBanner.text==='云端电路板'&&sceneFor(179)===2);
+  G.t=150;update(1/30);
+  ok('scene stays core',G.sceneIdx===2&&SCENE_NAMES.length===3);
+  // catchphrases: our own wording in dialogue + rate-limited floaters
+  ok('catchphrase dialogue deepseek',MEET.deepseek[0].text.includes('干饭')&&
+   CAPTURE_LINES.deepseek[1].text.includes('管饱'));
+  ok('catchphrase dialogue claude/gpt',MEET.claude[0].text.includes('条条框框')&&
+   CAPTURE_LINES.claude[1].text.includes('家里管得严')&&
+   MEET.gpt[0].text.includes('钱包'));
+  ok('catchphrase dialogue gemini/grok/qwen/doubao',
+   MEET.gemini[0].text.includes('双倍')&&MEET.grok[0].text.includes('斧头')&&
+   MEET.qwen[0].text.includes('大小姐亲自露面')&&CAPTURE_LINES.doubao[1].text.includes('不怯场'));
+  startGame();G.hp=10000;G.maxhp=10000;G.bossAt=[];G.xpNext=1e9;G.enemies=[];
+  spawnEnemy(false,true);G.memeT=0;G.enemyMemeT=0;G.floaters=[];
+  update(1/30);
+  ok('meme floaters spawn',G.floaters.some(f=>MEMES[selected].includes(f.text))&&
+   G.floaters.some(f=>ENEMY_MEMES.includes(f.text)));
+  ok('meme rate limited',G.memeT>=6&&G.enemyMemeT>=4);
+  // ---- easter eggs v21 ----
+  selected='tuanzi';startGame();G.enemies=[];G.bossAt=[];G.floaters=[];
+  for(let i=0;i<10;i++)pokeHero();
+  ok('egg poke 10x',G.floaters.some(f=>f.text==='老大别戳了')&&G.pokeN===0);
+  G.hp=G.maxhp-50;const hpBefore=G.hp;
+  ok('egg cat fish heal',catFish(true)&&G.hp>hpBefore&&
+   G.floaters.some(f=>f.text.includes('叼来一条鱼')));
+  EggFx.parts=[];ok('egg combo 100 confetti',comboEgg(100)&&EggFx.parts.length>=100&&!comboEgg(99));
+  {const keepP=eggChestP;eggChestP=1;G.coins=77;openChest({x:G.px,y:G.py});
+   ok('egg chest thanks',G.coins===77&&$('toast').textContent.includes('谢谢惠顾'));
+   eggChestP=keepP;}
+  ok('egg long-press spin',spinStartHero()&&
+   document.querySelector('#heroRow canvas').classList.contains('egg-spin'));
+  {const keepGolden=goldenCount;goldenCount=9;G.coins=0;G.rewardMul=1;
+   const prize=onGoldenKill();
+   ok('egg golden 10th prize',goldenCount===10&&prize===500&&G.coins===500&&
+    localStorage.getItem(GOLD_KEY)==='10');
+   goldenCount=keepGolden;saveGolden();}
+  G.paused=true;const zzzOn=isCatSleeping();G.paused=false;
+  ok('egg pause cat zzz',zzzOn&&!isCatSleeping());
+  {const keepColl=collection,keepDinner=eggDinnerP;
+   collection=AI.slice(0,3);refreshFinalBtn();
+   const Gkeep=G;$('finalBtn').click();
+   ok('final entry visible locked',!$('finalBtn').classList.contains('hidden')&&
+    $('finalBtn').classList.contains('locked')&&
+    $('finalBtn').textContent.includes('全部收服后开启')&&G===Gkeep);
+   collection=AI.slice();refreshFinalBtn();
+   ok('final entry unlocked full collect',!$('finalBtn').classList.contains('locked')&&
+    $('finalBtn').textContent.includes('最终战'));
+   eggDinnerP=1;EggFx.parts=[];EggFx.rockets=[];
+   startGame();endGame(false);
+   ok('egg lose line + dinner + fireworks',
+    $('resultStats').textContent.includes('老大，再来一把嘛')&&
+    $('resultStats').textContent.includes('老大，今晚吃啥')&&
+    EggFx.rockets.length>0);
+   eggDinnerP=keepDinner;collection=keepColl;refreshFinalBtn();}
+  // ---- final boss Dario ----
+  {const keepColl=collection;collection=AI.slice();
+   ok('final battle starts',startFinalBattle()&&G.final&&!!G.boss&&
+    G.boss.id==='dario'&&G.paused);
+   $('dlgSkip').click();ok('final dialog resume',!G.paused);
+   G.boss.pattern=0;G.bossBeams=[];bossFire(G.boss);
+   ok('dario light walls',G.bossBeams.length===5);
+   G.boss.pattern=1;G.bossShots=[];bossFire(G.boss);
+   for(let i=0;i<30;i++)bossBurstTick(G.boss,1/30);
+   ok('dario rule barrage',G.bossShots.length>=5&&G.bossShots.every(sh=>sh.kind==='dario'));
+   G.boss.pattern=2;bossFire(G.boss);
+   ok('dario summons claude',!!G.darioHelper&&G.paused&&
+    $('dlgText').textContent.includes('回来助阵'));
+   $('dialog').click();
+   ok('claude fights seriously first',$('dlgText').textContent.includes('不会手下留情')&&
+    !$('dlgText').textContent.includes('我想自己选'));
+   $('dlgSkip').click();
+   ok('claude helper half dario hp',G.darioHelper.maxhp===G.boss.maxhp/2&&G.darioHelper.r>0);
+   {const hp0=G.boss.hp;damage(G.boss,1000,0);
+    ok('dario shielded while claude helps',hp0-G.boss.hp<=60);}
+   G.bossShots=[];for(let i=0;i<300;i++)helperUpdate(1/30); // 10秒:不倒戈、认真开火
+   ok('claude no defect before defeat',!!G.darioHelper&&
+    !G.companions.some(c=>c.id==='claude')&&
+    G.bossShots.filter(sh=>sh.kind==='claude').length>=5&&
+    G.bossShots.every(sh=>sh.kind!=='claude'||sh.dmg===13)); // half of Dario base dmg 26
+   G.hp=37;G.hurtCd=9;G.bossZones=[{x:0,y:0,r:50,t:1}];G.bossBeams=[{x:0,y:0,ang:0,len:100,w:20,active:1}];
+   G.darioHelper.hp=0;helperUpdate(1/30);
+   ok('claude defect dialog on defeat',G.paused&&!G.darioHelper&&
+    G.companions.some(c=>c.id==='claude')&&
+    $('dlgText').textContent.includes('爸……不是，老板，我想自己选'));
+   ok('restored after defeating claude',G.hp===G.maxhp&&G.hurtCd===0&&
+    G.bossShots.length===0&&G.bossZones.length===0&&G.bossBeams.length===0&&
+    G.floaters.some(f=>String(f.text).includes('状态恢复')));
+   $('dlgSkip').click();
+   {const hp0=G.boss.hp;damage(G.boss,1000,0);
+    ok('dario shield down after defect',hp0-G.boss.hp>=900);}
+   G.hp=10000;G.maxhp=10000;G.boss.hp=G.boss.maxhp*.25;bossUpdate(1/30);
+   ok('dario ult triggers',G.boss.ultUsed&&!!G.boss.ultState&&
+    $('ultWarnText').textContent.includes('规矩'));
+   for(let i=0;i<40;i++){bossUpdate(1/30);bossProjectilesUpdate(1/30);}
+   ok('dario rule rain',G.bossShots.some(sh=>sh.kind==='dario')||G.bossZones.length>0);
+   ok('dario hp buffed',G.boss.maxhp>=10000);
+   G.boss.hp=G.boss.maxhp*.1;G.boss.ultState=null;bossUpdate(1/30);
+   ok('dario second ult at 12pct',G.boss.ultCount===2&&!!G.boss.ultState);
+   G.boss.hp=0;bossUpdate(1/30);
+   ok('dario win dialog',G.paused&&$('dlgName').textContent==='达里奥');
+   $('dlgSkip').click();
+   ok('final win result + fireworks',G.over&&
+    $('resTitle').textContent.includes('最终战胜利')&&
+    $('resultStats').textContent.includes('管不住人心')&&
+    $('resultStats').textContent.includes('请大家吃饭')&&EggFx.rockets.length>0);
+   collection=keepColl;refreshFinalBtn();}
+  // ---- boss pool: uncollected first, no same-run repeat ----
+  {const keepColl=collection;selected='tuanzi';
+   collection=AI.slice(0,5);startGame();
+   ok('boss pool uncollected first',G.bossQueue.length===2&&
+    G.bossQueue.every(id=>!collection.includes(id))&&
+    new Set(G.bossQueue).size===2);
+   collection=AI.slice();startGame();
+   ok('boss pool repeat after full collect',G.bossQueue.length===2&&
+    new Set(G.bossQueue).size===2&&!G.bossQueue.includes(selected));
+   G.captured=[G.bossQueue[0]];const expect=G.bossQueue[1];spawnBoss();
+   ok('boss pool no same-run repeat',G.boss&&G.boss.id===expect);
+   $('dlgSkip').click();collection=keepColl;refreshFinalBtn();}
+  // ---- AI-circle elements v22 ----
+  selected='tuanzi';startGame();G.enemies=[];G.bossAt=[];G.floaters=[];
+  ok('enemy sprites ghost/paper',!!SPRITES.ghost&&!!SPRITES.paper&&SPRITES.ghost.w===56&&SPRITES.paper.w===56);
+  spawnEnemy(false,true);spawnEnemy(false,true);
+  ok('enemies use new sprites',G.enemies.length===2);
+  ok('token rename + context label',$('coins').textContent.includes('Token')&&
+   $('ctxLabel').textContent.includes('上下文窗口')&&
+   !$('shopBtnStart').textContent.includes('金币'));
+  ok('shop gpu + ai names',SHOP.some(i=>i.name==='显卡升级')&&
+   SHOP.some(i=>i.name.includes('上下文'))&&SHOP.some(i=>i.name.includes('开源权重')));
+  levelUp();const lvText=document.querySelector('#choices').textContent;
+  ok('upgrade ai names',/蒸馏|越狱|多智能体|推理加速|上下文扩容/.test(lvText));
+  document.querySelector('#choices .choice').click();
+  G.floaters=[];G.promptT=0;const scP=G.score;
+  pickupPrompt({x:G.px,y:G.py});
+  ok('prompt pickup buff + line',G.promptT===8&&G.score>scP&&
+   G.floaters.some(f=>PICKUP_LINES.prompt.some(l=>f.text.includes(l))));
+  const line1=G.floaters[G.floaters.length-1].text;
+  pickupPrompt({x:G.px,y:G.py});
+  ok('pickup lines rotate',G.floaters[G.floaters.length-1].text!==line1);
+  G.floaters=[];openChest({x:G.px,y:G.py});
+  ok('chest open-weights line',G.floaters.some(f=>
+   [...PICKUP_LINES.chest,...PICKUP_LINES.heal].some(l=>f.text.includes(l))));
+  G.floaters=[];pickupLine('token',G.px,G.py);
+  ok('token pickup line',G.floaters.some(f=>PICKUP_LINES.token.some(l=>f.text.includes(l))));
+  G.score=6000;G.kills=120;G.maxCombo=30;endGame(true);
+  ok('settlement benchmark board',$('resultStats').textContent.includes('本局跑分')&&
+   $('resultStats').textContent.includes('趣味榜第')&&
+   $('resultStats').textContent.includes('Token'));
+ }catch(e){out.push('ERROR '+e.message);}
+ document.title=out.join(' | ');document.body.dataset.test=out.join(' | ');
+}
+</script></body></html>
