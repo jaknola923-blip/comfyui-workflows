@@ -530,6 +530,7 @@ refreshWalletUI();
 let eggDinnerP=.25,eggChestP=.02;
 const CHEST_P={normal:.015,golden:.35,final:.05}; // v32: was .05/.7/.12
 const PROMPT_P=.015,PITY_KILLS=80; // v32: prompt was .045, pity was 45
+const ULT_KILL=1.6,ULT_GOLDEN=15,ULT_CHEST=15; // v32c: was 3.2/35/55
 const GOLD_KEY='tuanzi-ai-golden-v1';
 let goldenCount=0;try{goldenCount=Math.max(0,parseInt(localStorage.getItem(GOLD_KEY)||'0')||0);}catch(e){}
 function saveGolden(){try{localStorage.setItem(GOLD_KEY,String(goldenCount));}catch(e){}}
@@ -988,7 +989,7 @@ function castPlayerUlt(){
  if(!G||G.paused||G.over)return false;
  if(G.ult<100){if(G.ult>=85)G.ultBuffer=.6;return false;}
  const id=selected,u=PLAYER_ULT[id];
- G.ult=0;G.shake=17;SFX.play('ult');VIBE.buzz('ult');
+ G.ult=0;G.ultCasts=(G.ultCasts||0)+1;G.shake=17;SFX.play('ult');VIBE.buzz('ult');
  for(const e of G.enemies){e.hp-=160*G.dmgMul;burst(e.x,e.y,u.color,7);}
  if(G.darioHelper){G.darioHelper.hp-=260*G.dmgMul;burst(G.darioHelper.x,G.darioHelper.y,u.color,18);}
  if(G.boss){G.boss.hp-=260*G.dmgMul*(G.boss.id==='dario'&&G.darioHelper?.05:G.boss.id==='dario'&&G.boss.ultState?.2:1);burst(G.boss.x,G.boss.y,u.color,26);}
@@ -1378,7 +1379,7 @@ function openChest(ch){SFX.play('chest');VIBE.buzz('chest');
  else if((r=(r-rareChestP())/(1-rareChestP()))<.38){const n=tokenGain(20+Math.floor(Math.random()*41));G.coins+=n;msg='开源权重：Token+'+n;}
  else if(r<.62){G.hp=Math.min(G.maxhp,G.hp+30);msg='开源权重：回血+30';}
  else if(r<.8){G.speed*=1.12;msg='开源权重：移速+12%';}
- else{G.ult=Math.min(100,G.ult+55*G.ultMul);msg='开源权重：大招充能+'+Math.round(55*G.ultMul)+'%';}
+ else{G.ult=Math.min(100,G.ult+ULT_CHEST*G.ultMul);msg='开源权重：大招充能+'+Math.round(ULT_CHEST*G.ultMul)+'%';}
  addScore(50,ch.x,ch.y-50,'开源权重+');toast(msg);pickupLine(msg.includes('回血')?'heal':'chest',ch.x,ch.y);
  G.floaters.push({x:ch.x,y:ch.y-76,text:msg,color:'#7ee9c2',life:1.2,vy:-42,size:17});
 }
@@ -1464,7 +1465,7 @@ function update(dt){
  G.shots=G.shots.filter(s=>s.life>0);
  // deaths & stars
  for(const e of G.enemies)if(e.hp<=0&&!e.expired){G.kills++;G.combo++;G.comboT=3;SFX.play('kill');if(G.combo%10===0)SFX.play('combo');comboEgg(G.combo);G.maxCombo=Math.max(G.maxCombo,G.combo);
-   G.ult=Math.min(100,G.ult+(e.golden?35:3.2)*G.ultMul*(G.final?.45:1));
+   G.ult=Math.min(100,G.ult+(e.golden?ULT_GOLDEN:ULT_KILL)*G.ultMul*(G.final?.45:1));
    addScore(e.golden?300:10,e.x,e.y-42,e.golden?'金色怪+':'+');
    if(e.golden){G.coins+=tokenGain(120);G.shake=10;toast('✨金色怪拿下！Token+'+tokenGain(120));pickupLine('token',e.x,e.y);onGoldenKill();}
    G.sinceChest++;
@@ -2032,7 +2033,7 @@ window.__test={get G(){return G},startGame,pickupLine,pickupPrompt,PICKUP_LINES,
  get collection(){return collection},select:id=>{selected=id}};
 if(q.get('robot')){
  const runs=Math.min(60,parseInt(q.get('robot'))||10),out=[];
- let crashes=0,soft=0,nan=0,wins=0,losses=0,timeouts=0,viol=0,surv=0;
+ let crashes=0,soft=0,nan=0,wins=0,losses=0,timeouts=0,viol=0,surv=0,ults=0,kills=0;
  for(let seed=1;seed<=runs;seed++){
   let a=seed*2654435761>>>0;const orig=Math.random;
   Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
@@ -2063,13 +2064,13 @@ if(q.get('robot')){
     if(!isFinite(G.px+G.py+G.hp+G.score)){nan++;out.push('nan seed'+seed);break;}
     if(G.hp>G.maxhp||G.ult<0||G.ult>100||G.enemies.length>60){viol++;out.push('viol seed'+seed);break;}
    }
-   surv+=Math.min(G.t,180);if(G.over){if(G.hp>0)wins++;else losses++;}else if(steps>=180*30+900)timeouts++;
+   surv+=Math.min(G.t,180);ults+=G.ultCasts||0;kills+=G.kills||0;if(G.over){if(G.hp>0)wins++;else losses++;}else if(steps>=180*30+900)timeouts++;
   }catch(e){crashes++;out.push('crash seed'+seed+' '+e.message);}
   Math.random=orig;keys={};
  }
  document.body.dataset.test='robot diff='+difficulty+' runs='+runs+' wins='+wins+' losses='+losses+
   ' avgSurv='+(surv/runs).toFixed(1)+' timeouts='+timeouts+' crashes='+crashes+' softlocks='+soft+' nan='+nan+
-  ' violations='+viol+' '+out.join(';');
+  ' violations='+viol+' avgUlts='+(ults/runs).toFixed(1)+' avgKills='+(kills/runs).toFixed(0)+' '+out.join(';');
 }
 if(q.get('perf')){
  PERF.lock=true;if(q.get('tier')!==null)PERF.setTier(parseInt(q.get('tier'))||0);
@@ -2399,6 +2400,7 @@ if(q.get('test')==='1'){PERF.setTier(0);PERF.lock=true;
    ok('chest pity timer',G.chests.length>=1&&G.sinceChest===0);}
   ok('chest drop rates v32',CHEST_P.normal===.015&&CHEST_P.golden===.35&&CHEST_P.final===.05);
   ok('prompt+pity v32',PROMPT_P===.015&&PITY_KILLS===80);
+  ok('ult charge v32c',ULT_KILL===1.6&&ULT_GOLDEN===15&&ULT_CHEST===15);
   {startGame();G.enemies=[{x:G.px+200,y:G.py,hp:1000,maxhp:1000,r:27,ghost:true,sp:0,wob:0}];
    damage(G.enemies[0],10,0);
    ok('hit confirmation flash',G.enemies[0].flash>0);}
