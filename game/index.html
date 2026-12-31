@@ -531,6 +531,7 @@ let eggDinnerP=.25,eggChestP=.02;
 const CHEST_P={normal:.015,golden:.35,final:.05}; // v32: was .05/.7/.12
 const PROMPT_P=.015,PITY_KILLS=80; // v32: prompt was .045, pity was 45
 const ULT_KILL=1.6,ULT_GOLDEN=15,ULT_CHEST=15; // v32c: was 3.2/35/55
+const ULT_DMG_E=107,ULT_DMG_B=173; // v32d: was 160/260
 const GOLD_KEY='tuanzi-ai-golden-v1';
 let goldenCount=0;try{goldenCount=Math.max(0,parseInt(localStorage.getItem(GOLD_KEY)||'0')||0);}catch(e){}
 function saveGolden(){try{localStorage.setItem(GOLD_KEY,String(goldenCount));}catch(e){}}
@@ -990,9 +991,9 @@ function castPlayerUlt(){
  if(G.ult<100){if(G.ult>=85)G.ultBuffer=.6;return false;}
  const id=selected,u=PLAYER_ULT[id];
  G.ult=0;G.ultCasts=(G.ultCasts||0)+1;G.shake=17;SFX.play('ult');VIBE.buzz('ult');
- for(const e of G.enemies){e.hp-=160*G.dmgMul;burst(e.x,e.y,u.color,7);}
- if(G.darioHelper){G.darioHelper.hp-=260*G.dmgMul;burst(G.darioHelper.x,G.darioHelper.y,u.color,18);}
- if(G.boss){G.boss.hp-=260*G.dmgMul*(G.boss.id==='dario'&&G.darioHelper?.05:G.boss.id==='dario'&&G.boss.ultState?.2:1);burst(G.boss.x,G.boss.y,u.color,26);}
+ for(const e of G.enemies){e.hp-=ULT_DMG_E*G.dmgMul;burst(e.x,e.y,u.color,7);}
+ if(G.darioHelper){G.darioHelper.hp-=ULT_DMG_B*G.dmgMul;burst(G.darioHelper.x,G.darioHelper.y,u.color,18);}
+ if(G.boss){G.boss.hp-=ULT_DMG_B*G.dmgMul*(G.boss.id==='dario'&&G.darioHelper?.05:G.boss.id==='dario'&&G.boss.ultState?.2:1);burst(G.boss.x,G.boss.y,u.color,26);}
  G.ultFx={id,kind:u.kind,t:0,dur:0.8,parts:[],emit:0,wave2:false};
  for(let i=0;i<Math.max(14,Math.round(42*PERF.partMul()));i++){spawnUltParticle(G.ultFx);
   const pt=G.ultFx.parts[i]; // pre-scatter so frame 1 already explodes
@@ -2303,7 +2304,7 @@ if(q.get('test')==='1'){PERF.setTier(0);PERF.lock=true;
    SFX.setBgm('off');
    SFX.ctx=realCtx;SFX.toneAt=realTone;SFX.noiseAt=realNoise;}
   // Player ult cut-in: per-character name/kind, particles, slow-mo,
-  // damage unchanged (enemies 160 / boss 260, x dmgMul), show ends
+  // damage v32d (enemies 107 / boss 173, x dmgMul), show ends
   selected='tuanzi';startGame();G.enemies=[];G.boss=null;G.hp=10000;G.maxhp=10000;
   spawnEnemy(false,true);const ue=G.enemies[G.enemies.length-1];
   ue.x=G.px+150;ue.y=G.py;ue.hp=ue.maxhp=10000;ue.sp=0;
@@ -2312,7 +2313,7 @@ if(q.get('test')==='1'){PERF.setTier(0);PERF.lock=true;
    axeN:2,orbitAng:0,strafe:1,strafeT:9};
   G.ult=50;
   ok('ult cannot cast under 100',castPlayerUlt()===false&&!G.ultFx&&G.ult===50);
-  G.ult=100;const dmgE=160*G.dmgMul,dmgB=260*G.dmgMul;
+  G.ult=100;const dmgE=ULT_DMG_E*G.dmgMul,dmgB=ULT_DMG_B*G.dmgMul;
   ok('ult casts',castPlayerUlt()===true&&G.ult===0);
   ok('ult fx tuanzi',!!G.ultFx&&G.ultFx.id==='tuanzi'&&G.ultFx.kind==='cards'&&
    G.ultFx.parts.length>=40&&PLAYER_ULT.tuanzi.name==='辟谣卡片风暴');
@@ -2401,6 +2402,7 @@ if(q.get('test')==='1'){PERF.setTier(0);PERF.lock=true;
   ok('chest drop rates v32',CHEST_P.normal===.015&&CHEST_P.golden===.35&&CHEST_P.final===.05);
   ok('prompt+pity v32',PROMPT_P===.015&&PITY_KILLS===80);
   ok('ult charge v32c',ULT_KILL===1.6&&ULT_GOLDEN===15&&ULT_CHEST===15);
+  ok('ult dmg v32d',ULT_DMG_E===107&&ULT_DMG_B===173);
   {startGame();G.enemies=[{x:G.px+200,y:G.py,hp:1000,maxhp:1000,r:27,ghost:true,sp:0,wob:0}];
    damage(G.enemies[0],10,0);
    ok('hit confirmation flash',G.enemies[0].flash>0);}
